@@ -1,0 +1,5119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>經典力學互動實驗室｜高中物理：摩擦力・合力分力・碰撞</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-soft: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --c-fapp: #2563eb;
+    --c-gravity: #7c3aed;
+    --c-normal: #059669;
+    --c-friction: #d97706;
+    --c-net: #dc2626;
+    --c-vel: #0891b2;
+    --c-ball-a: #2563eb;
+    --c-ball-b: #e11d48;
+    --c-cm: #7c3aed;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 7px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .brand-text p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .lab-tabs {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 11px;
+    gap: 4px;
+  }
+
+  .lab-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lab-tab:hover {
+    color: var(--ink);
+  }
+
+  .lab-tab.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .pill-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+  }
+
+  .lab-view {
+    display: none;
+    grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .lab-view.active {
+    display: grid;
+  }
+
+  @media (max-width: 1080px) {
+    .lab-view {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stage-col, .control-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-subtle);
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .card-title-text {
+    display: inline;
+  }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  sub {
+    line-height: 0;
+  }
+
+  .card-body {
+    padding: 14px 15px;
+  }
+
+  /* Simulation Canvas Stage */
+  .canvas-card {
+    position: relative;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    background: #fcfdff;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .sim-canvas {
+    display: block;
+    width: 100%;
+    height: 410px;
+    cursor: default;
+  }
+
+  .canvas-hint {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+    max-width: 52%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .status-rest { background: #fef3c7; color: #92400e; }
+  .status-moving { background: #dcfce7; color: #166534; }
+  .status-critical { background: #fee2e2; color: #991b1b; }
+  .status-air { background: #ede9fe; color: #5b21b6; }
+  .status-info { background: #dbeafe; color: #1e40af; }
+
+  /* Playback Toolbar */
+  .toolbar {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+
+  .btn:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .btn-accent {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+  }
+
+  .btn-accent:hover {
+    background: #fef3c7;
+  }
+
+  .btn-accent.active {
+    background: #d97706;
+    border-color: #d97706;
+    color: #fff;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 2px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+
+  .segmented button {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Toggle Chips */
+  .toggle-bar {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+    transition: all 0.14s ease;
+  }
+
+  .toggle-chip input {
+    margin: 0;
+    accent-color: var(--primary);
+  }
+
+  .toggle-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Charts Row */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .chart-canvas {
+    display: block;
+    width: 100%;
+    height: 210px;
+  }
+
+  /* Controls & Sliders */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .preset-btn .p-title {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .preset-btn .p-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* Surface Quick Picker */
+  .surface-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .surface-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: 9px;
+    padding: 7px 5px;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+
+  .surface-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .surface-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+  }
+
+  .surface-swatch {
+    height: 10px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+  }
+
+  .sw-smooth { background: linear-gradient(90deg, #bae6fd, #e0f2fe, #7dd3fc); }
+  .sw-ice { background: linear-gradient(90deg, #93c5fd, #dbeafe, #bfdbfe); }
+  .sw-wood { background: repeating-linear-gradient(90deg, #d97706 0 8px, #b45309 8px 11px, #f59e0b 11px 18px); opacity: 0.72; }
+  .sw-rough { background: repeating-linear-gradient(45deg, #64748b 0 3px, #475569 3px 6px, #94a3b8 6px 8px); }
+
+  .surface-btn .s-name {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .surface-btn .s-mu {
+    display: block;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    color: var(--ink-soft);
+  }
+
+  /* Slider Group */
+  .slider-row {
+    margin-bottom: 11px;
+  }
+
+  .slider-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .slider-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+  }
+
+  .slider-label .name {
+    font-weight: 600;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .slider-label .val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    outline: none;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* Telemetry Data Grid */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .metric-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--border-strong);
+  }
+
+  .metric-box .m-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .metric-box .m-val {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .metric-box .m-formula {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    margin-top: 1px;
+  }
+
+  .mb-fapp { border-left-color: var(--c-fapp); }
+  .mb-grav { border-left-color: var(--c-gravity); }
+  .mb-norm { border-left-color: var(--c-normal); }
+  .mb-fric { border-left-color: var(--c-friction); }
+  .mb-net  { border-left-color: var(--c-net); background: #fef2f2; }
+  .mb-vel  { border-left-color: var(--c-vel); }
+
+  /* Collision Mode Switcher & Snapshot Table */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .mode-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    transition: all 0.14s ease;
+  }
+
+  .mode-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .e-badges {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .e-badge {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: 7px;
+    padding: 5px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+  }
+
+  .e-badge.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .ball-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .ball-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--surface-subtle);
+  }
+
+  .ball-box.ball-a { border-top: 3px solid var(--c-ball-a); }
+  .ball-box.ball-b { border-top: 3px solid var(--c-ball-b); }
+
+  .ball-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .snap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .snap-table th, .snap-table td {
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+
+  .snap-table th:first-child, .snap-table td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .snap-table th {
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: var(--surface-subtle);
+  }
+
+  .snap-table td {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .insight-banner {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.5;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+  }
+
+  .insight-banner.warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    display: none;
+    place-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: grid;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    border-radius: 16px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    border: 1px solid var(--border);
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .modal-content {
+    padding: 16px 20px 20px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .modal-content h3 {
+    color: var(--ink);
+    font-size: 14.5px;
+    margin: 14px 0 6px;
+  }
+
+  .modal-content h3:first-child {
+    margin-top: 0;
+  }
+
+  .formula-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--ink);
+    font-size: 12.5px;
+    margin: 2px 2px;
+  }
+
+  .modal-content ul {
+    margin: 6px 0 10px 18px;
+    padding: 0;
+  }
+
+  .modal-content li {
+    margin-bottom: 5px;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-icon">F</div>
+    <div class="brand-text">
+      <h1>經典力學互動實驗室</h1>
+      <p>高中物理視覺化模擬・合力分力・摩擦力・彈性與非彈性碰撞</p>
+    </div>
+  </div>
+
+  <div class="lab-tabs" role="tablist">
+    <button class="lab-tab active" id="tab-lab1" role="tab" aria-selected="true">
+      ① 受力、分力與摩擦力
+    </button>
+    <button class="lab-tab" id="tab-lab2" role="tab" aria-selected="false">
+      ② 碰撞實驗室（1D / 2D）
+    </button>
+    <button class="lab-tab" id="tab-lab3" role="tab" aria-selected="false">
+      ③ 雙木塊疊加摩擦力
+    </button>
+  </div>
+
+  <div class="header-actions">
+    <button class="pill-btn" id="btn-toggle-g" title="切換重力加速度 g (9.8 或 10 m/s²)">
+      g = <span id="g-value-label">9.8</span> m/s²
+    </button>
+    <button class="pill-btn" id="btn-open-guide">
+      公式與教學指引
+    </button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== LAB 1: FORCES & FRICTION ==================== -->
+  <section id="view-lab1" class="lab-view active">
+    <div class="stage-col">
+      <div class="card canvas-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            受力與運動模擬畫布
+            <span id="l1-status-badge" class="status-pill status-rest">靜止（靜摩擦平衡）</span>
+          </h2>
+          <div style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);">
+            t = <strong id="l1-time">0.00</strong> s &nbsp;|&nbsp;
+            x = <strong id="l1-pos">0.00</strong> m &nbsp;|&nbsp;
+            v = <strong id="l1-vel">0.00</strong> m/s
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas-lab1" class="sim-canvas"></canvas>
+          <div class="canvas-hint">提示：可直接拖曳藍色施力箭頭尖端，即時改變施力大小與角度 φ</div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="l1-btn-play">暫停</button>
+            <button class="btn" id="l1-btn-step" title="單步前進 0.02 秒">單步 +0.02s</button>
+            <button class="btn" id="l1-btn-reset" title="重設時間、位置與速度">重設運動</button>
+            <button class="btn btn-accent" id="l1-btn-ramp" title="從 0 N 緩慢增加施力，觀察突破最大靜摩擦力的瞬間">
+              自動緩慢增力示範
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <span style="font-size: 11.5px; color: var(--ink-soft); font-weight: 600;">倍速</span>
+            <div class="segmented" id="l1-speed-group">
+              <button data-speed="0.25">0.25x</button>
+              <button data-speed="0.5">0.5x</button>
+              <button data-speed="1" class="active">1x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-bar">
+          <span style="font-weight: 700; color: var(--ink-soft); margin-right: 2px;">顯示圖層：</span>
+          <label class="toggle-chip"><input type="checkbox" id="l1-show-forces" checked /><span class="dot" style="background:var(--c-fapp)"></span>基本受力 (F, mg, N, f)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l1-show-comp" checked /><span class="dot" style="background:var(--c-gravity)"></span>分力虛線 (F∥, F⊥, mg sinθ)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l1-show-net" checked /><span class="dot" style="background:var(--c-net)"></span>合力箭頭 (Fnet)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l1-show-vel" checked /><span class="dot" style="background:var(--c-vel)"></span>速度向量 (v)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l1-show-axes" checked />斜面座標軸 (x∥, y⊥)</label>
+        </div>
+      </div>
+
+      <!-- Lab 1 Charts -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-title-text">摩擦力 – 驅動力圖（f – F<sub>驅</sub>）</span></h3>
+            <span class="card-sub">靜摩擦峰值與突降</span>
+          </div>
+          <div class="card-body" style="padding:10px 12px;">
+            <canvas id="chart-l1-friction" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-title-text">即時速度－時間圖（v – t 圖）</span></h3>
+            <span class="card-sub">斜率 = 加速度 a</span>
+          </div>
+          <div class="card-body" style="padding:10px 12px;">
+            <canvas id="chart-l1-vt" class="chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lab 1 Control Sidebar -->
+    <div class="control-col">
+      <!-- Quick Presets -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">經典課堂情境（一鍵套用）</h3>
+        </div>
+        <div class="card-body">
+          <div class="preset-grid">
+            <button class="preset-btn" data-l1-preset="static-threshold">
+              <span class="p-title">靜摩擦臨界突破</span>
+              <span class="p-sub">水平粗糙面，觀察 f 隨 F 增至 f<sub>s,max</sub></span>
+            </button>
+            <button class="preset-btn" data-l1-preset="pull-vs-push">
+              <span class="p-title">斜拉省力實驗</span>
+              <span class="p-sub">φ = +30° 減小正向力 N 與摩擦力</span>
+            </button>
+            <button class="preset-btn" data-l1-preset="incline-slide">
+              <span class="p-title">斜面下滑與分力</span>
+              <span class="p-sub">θ = 25° 觀察 mg sinθ 與摩擦力對抗</span>
+            </button>
+            <button class="preset-btn" data-l1-preset="smooth-inertia">
+              <span class="p-title">光滑面慣性滑行</span>
+              <span class="p-sub">μ = 0 等速運動，切換粗糙面看減速</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surface & Physics Parameters -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">表面材質與受力參數</h3>
+        </div>
+        <div class="card-body">
+          <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:6px;">
+            快速切換表面粗糙度
+          </div>
+          <div class="surface-grid" id="l1-surface-grid">
+            <button class="surface-btn" data-surf="smooth" data-mus="0" data-muk="0">
+              <div class="surface-swatch sw-smooth"></div>
+              <span class="s-name">光滑無摩擦</span>
+              <span class="s-mu">μ = 0</span>
+            </button>
+            <button class="surface-btn" data-surf="ice" data-mus="0.12" data-muk="0.06">
+              <div class="surface-swatch sw-ice"></div>
+              <span class="s-name">冰面</span>
+              <span class="s-mu">0.12 / 0.06</span>
+            </button>
+            <button class="surface-btn active" data-surf="wood" data-mus="0.45" data-muk="0.30">
+              <div class="surface-swatch sw-wood"></div>
+              <span class="s-name">木板</span>
+              <span class="s-mu">0.45 / 0.30</span>
+            </button>
+            <button class="surface-btn" data-surf="rough" data-mus="0.80" data-muk="0.60">
+              <div class="surface-swatch sw-rough"></div>
+              <span class="s-name">粗糙砂紙</span>
+              <span class="s-mu">0.80 / 0.60</span>
+            </button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">靜摩擦係數 μ<sub>s</sub></span>
+              <span class="val" id="l1-val-mus">0.45</span>
+            </div>
+            <input type="range" id="l1-mus" min="0" max="1.2" step="0.01" value="0.45" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">動摩擦係數 μ<sub>k</sub>（恆 ≤ μ<sub>s</sub>）</span>
+              <span class="val" id="l1-val-muk">0.30</span>
+            </div>
+            <input type="range" id="l1-muk" min="0" max="1.0" step="0.01" value="0.30" />
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 12px 0;" />
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name"><span class="dot" style="background:var(--c-fapp)"></span>外加施力 F<sub>app</sub></span>
+              <span class="val" id="l1-val-fapp">18.0 N</span>
+            </div>
+            <input type="range" id="l1-fapp" min="0" max="120" step="0.5" value="18" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name"><span class="dot" style="background:var(--c-fapp)"></span>施力夾角 φ（相對接觸面）</span>
+              <span class="val" id="l1-val-phi">0°</span>
+            </div>
+            <input type="range" id="l1-phi" min="-60" max="60" step="1" value="0" />
+            <div class="slider-ticks"><span>-60° (斜下推)</span><span>0° (平行)</span><span>+60° (斜上拉)</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">斜面傾角 θ</span>
+              <span class="val" id="l1-val-theta">0°</span>
+            </div>
+            <input type="range" id="l1-theta" min="0" max="45" step="1" value="0" />
+            <div class="slider-ticks"><span>0° (水平面)</span><span>22°</span><span>45° (陡坡)</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">木塊質量 m</span>
+              <span class="val" id="l1-val-mass">5.0 kg</span>
+            </div>
+            <input type="range" id="l1-mass" min="1" max="20" step="0.5" value="5" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">初始速度 v<sub>0</sub>（重設時套用）</span>
+              <span class="val" id="l1-val-v0">0.0 m/s</span>
+            </div>
+            <input type="range" id="l1-v0" min="-10" max="10" step="0.5" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 1 Telemetry Readout -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">即時力學數值儀表</h3>
+        </div>
+        <div class="card-body">
+          <div class="telemetry-grid">
+            <div class="metric-box mb-fapp">
+              <div class="m-label"><span>施力分力 F<sub>∥</sub> / F<sub>⊥</sub></span></div>
+              <div class="m-val" id="l1-m-fcomp">18.0 / 0.0 N</div>
+              <div class="m-formula">F cosφ, F sinφ</div>
+            </div>
+            <div class="metric-box mb-grav">
+              <div class="m-label"><span>重力分力 W<sub>∥</sub> / W<sub>⊥</sub></span></div>
+              <div class="m-val" id="l1-m-wcomp">0.0 / 49.0 N</div>
+              <div class="m-formula">mg sinθ, mg cosθ</div>
+            </div>
+            <div class="metric-box mb-norm">
+              <div class="m-label"><span>正向力 N</span></div>
+              <div class="m-val" id="l1-m-normal">49.0 N</div>
+              <div class="m-formula">mg cosθ − F sinφ</div>
+            </div>
+            <div class="metric-box mb-fric">
+              <div class="m-label"><span>目前摩擦力 f</span><span id="l1-m-ftype">靜摩擦</span></div>
+              <div class="m-val" id="l1-m-fric">-18.0 N</div>
+              <div class="m-formula" id="l1-m-fmax">f<sub>s,max</sub>=22.1 · f<sub>k</sub>=14.7</div>
+            </div>
+            <div class="metric-box mb-net">
+              <div class="m-label"><span>沿面合力 F<sub>net</sub></span></div>
+              <div class="m-val" id="l1-m-net">0.00 N</div>
+              <div class="m-formula">F<sub>∥</sub> − mg sinθ + f</div>
+            </div>
+            <div class="metric-box mb-vel">
+              <div class="m-label"><span>加速度 a</span></div>
+              <div class="m-val" id="l1-m-acc">0.00 m/s²</div>
+              <div class="m-formula">a = F<sub>net</sub> / m</div>
+            </div>
+          </div>
+
+          <div id="l1-insight" class="insight-banner">
+            目前沿面驅動力小於最大靜摩擦力，靜摩擦力會自動等大反向平衡外力，木塊保持靜止。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 2: COLLISION LAB ==================== -->
+  <section id="view-lab2" class="lab-view">
+    <div class="stage-col">
+      <div class="card canvas-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            碰撞動態模擬畫布
+            <span id="l2-status-badge" class="status-pill status-info">等待碰撞</span>
+          </h2>
+          <div style="font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);">
+            t = <strong id="l2-time">0.00</strong> s &nbsp;|&nbsp;
+            e = <strong id="l2-e-head">1.00</strong> &nbsp;|&nbsp;
+            μ<sub>k</sub> = <strong id="l2-mu-head">0.00</strong>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas-lab2" class="sim-canvas"></canvas>
+          <div class="canvas-hint" id="l2-canvas-hint">提示：點擊「發射 / 播放」觀察碰撞；2D 模式下可直接上下拖曳 A 球調整瞄準偏移量</div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="l2-btn-play">發射 / 播放</button>
+            <button class="btn" id="l2-btn-step">單步 +0.02s</button>
+            <button class="btn" id="l2-btn-reset">重設位置</button>
+          </div>
+          <div class="toolbar-group">
+            <span style="font-size: 11.5px; color: var(--ink-soft); font-weight: 600;">倍速</span>
+            <div class="segmented" id="l2-speed-group">
+              <button data-speed="0.25">0.25x</button>
+              <button data-speed="0.5">0.5x</button>
+              <button data-speed="1" class="active">1x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-bar">
+          <span style="font-weight: 700; color: var(--ink-soft); margin-right: 2px;">顯示圖層：</span>
+          <label class="toggle-chip"><input type="checkbox" id="l2-show-vel" checked /><span class="dot" style="background:var(--c-vel)"></span>速度向量 (v)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l2-show-mom" /><span class="dot" style="background:var(--c-fapp)"></span>動量向量 (p)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l2-show-cm" checked /><span class="dot" style="background:var(--c-cm)"></span>系統質心 (CM)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l2-show-trail" checked />運動軌跡與連心線</label>
+          <label class="toggle-chip"><input type="checkbox" id="l2-walls" checked />邊界彈性反彈牆</label>
+        </div>
+      </div>
+
+      <!-- Lab 2 Comparison Charts -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-title-text">動量即時與前後比較（p = mv）</span></h3>
+            <span class="card-sub" id="l2-mom-sub">系統總動量守恆檢驗</span>
+          </div>
+          <div class="card-body" style="padding:10px 12px;">
+            <canvas id="chart-l2-momentum" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-title-text">動能與能量損耗比較（K = ½mv²）</span></h3>
+            <span class="card-sub">彈性 vs. 非彈性損耗</span>
+          </div>
+          <div class="card-body" style="padding:10px 12px;">
+            <canvas id="chart-l2-energy" class="chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lab 2 Control Sidebar -->
+    <div class="control-col">
+      <!-- Mode & Presets -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">碰撞維度與經典情境</h3>
+        </div>
+        <div class="card-body">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="l2-mode-1d">一維正面碰撞 (1D)</button>
+            <button class="mode-btn" id="l2-mode-2d">二維斜向碰撞 (2D)</button>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" data-l2-preset="1d-elastic-equal">
+              <span class="p-title">1D 等質量速度交換</span>
+              <span class="p-sub">e = 1, m<sub>A</sub> = m<sub>B</sub>, 撞後 A 靜止</span>
+            </button>
+            <button class="preset-btn" data-l2-preset="1d-inelastic-stick">
+              <span class="p-title">1D 完全非彈性合體</span>
+              <span class="p-sub">e = 0, 兩球合體・動能損耗 50%</span>
+            </button>
+            <button class="preset-btn" data-l2-preset="1d-heavy-light">
+              <span class="p-title">1D 重球撞輕球</span>
+              <span class="p-sub">e = 1, m<sub>A</sub> = 8 kg 撞 m<sub>B</sub> = 1 kg</span>
+            </button>
+            <button class="preset-btn" data-l2-preset="1d-rough-track">
+              <span class="p-title">1D 粗糙軌道碰撞</span>
+              <span class="p-sub">μ<sub>k</sub> = 0.20, 摩擦耗能與動量衰減</span>
+            </button>
+            <button class="preset-btn" data-l2-preset="2d-elastic-90">
+              <span class="p-title">2D 撞球 90° 夾角</span>
+              <span class="p-sub">e = 1, 等質量斜撞夾角恆為 90°</span>
+            </button>
+            <button class="preset-btn" data-l2-preset="2d-inelastic">
+              <span class="p-title">2D 部分非彈性斜撞</span>
+              <span class="p-sub">e = 0.4, 觀察 x, y 分量動量守恆</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restitution, Surface & Ball Params -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">碰撞彈性、軌道摩擦與兩球設定</h3>
+        </div>
+        <div class="card-body">
+          <div class="e-badges" id="l2-e-badges">
+            <button class="e-badge active" data-e="1">完全彈性 e=1</button>
+            <button class="e-badge" data-e="0.5">部分非彈性 e=0.5</button>
+            <button class="e-badge" data-e="0">完全非彈性 e=0</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">恢復係數 e</span>
+              <span class="val" id="l2-val-e">1.00</span>
+            </div>
+            <input type="range" id="l2-e" min="0" max="1" step="0.05" value="1" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">軌道動摩擦係數 μ<sub>k</sub>（平滑 ↔ 粗糙）</span>
+              <span class="val" id="l2-val-mu">0.00</span>
+            </div>
+            <input type="range" id="l2-mu" min="0" max="0.5" step="0.01" value="0" />
+            <div class="slider-ticks"><span>0.00 光滑無摩擦</span><span>0.15 木桌</span><span>0.35+ 粗糙毛毯</span></div>
+          </div>
+
+          <div class="ball-panel">
+            <div class="ball-box ball-a">
+              <h4><span class="dot" style="background:var(--c-ball-a)"></span>A 球（藍）</h4>
+              <div class="slider-row">
+                <div class="slider-label"><span class="name">質量 m<sub>A</sub></span><span class="val" id="l2-val-ma">2.0 kg</span></div>
+                <input type="range" id="l2-ma" min="0.5" max="10" step="0.5" value="2" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label"><span class="name">初速 v<sub>A0</sub></span><span class="val" id="l2-val-va">6.0 m/s</span></div>
+                <input type="range" id="l2-va" min="-10" max="10" step="0.5" value="6" />
+              </div>
+            </div>
+
+            <div class="ball-box ball-b">
+              <h4><span class="dot" style="background:var(--c-ball-b)"></span>B 球（紅）</h4>
+              <div class="slider-row">
+                <div class="slider-label"><span class="name">質量 m<sub>B</sub></span><span class="val" id="l2-val-mb">2.0 kg</span></div>
+                <input type="range" id="l2-mb" min="0.5" max="10" step="0.5" value="2" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label"><span class="name">初速 v<sub>B0</sub></span><span class="val" id="l2-val-vb">0.0 m/s</span></div>
+                <input type="range" id="l2-vb" min="-10" max="10" step="0.5" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2D Aim Offset Control -->
+          <div id="l2-2d-controls" style="display:none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-strong);">
+            <div class="slider-row">
+              <div class="slider-label">
+                <span class="name">2D 瞄準偏移量 b（撞擊參數）</span>
+                <span class="val" id="l2-val-offset">0.55 R<sub>sum</sub></span>
+              </div>
+              <input type="range" id="l2-offset" min="-0.92" max="0.92" step="0.02" value="0.55" />
+              <div class="slider-ticks"><span>偏下撞擊</span><span>0 (正面)</span><span>偏上撞擊</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2 Snapshot Telemetry -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">碰撞前後數值精準對照表</h3>
+          <span id="l2-snap-tag" style="font-size:11px; color:var(--ink-soft);">尚未發生碰撞</span>
+        </div>
+        <div class="card-body" style="padding: 10px 12px 12px;">
+          <table class="snap-table">
+            <thead>
+              <tr>
+                <th>物理量</th>
+                <th>碰撞前</th>
+                <th>碰撞後</th>
+                <th>即時數值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A 球速度 v<sub>A</sub></td>
+                <td id="s-va-pre">—</td>
+                <td id="s-va-post">—</td>
+                <td id="s-va-now">6.00 m/s</td>
+              </tr>
+              <tr>
+                <td>B 球速度 v<sub>B</sub></td>
+                <td id="s-vb-pre">—</td>
+                <td id="s-vb-post">—</td>
+                <td id="s-vb-now">0.00 m/s</td>
+              </tr>
+              <tr>
+                <td>總動量 P<sub>x</sub></td>
+                <td id="s-px-pre">—</td>
+                <td id="s-px-post">—</td>
+                <td id="s-px-now">12.00</td>
+              </tr>
+              <tr id="row-py" style="display:none;">
+                <td>總動量 P<sub>y</sub></td>
+                <td id="s-py-pre">—</td>
+                <td id="s-py-post">—</td>
+                <td id="s-py-now">0.00</td>
+              </tr>
+              <tr>
+                <td>系統總動能 K</td>
+                <td id="s-k-pre">—</td>
+                <td id="s-k-post">—</td>
+                <td id="s-k-now">36.00 J</td>
+              </tr>
+              <tr>
+                <td>碰撞動能損耗 ΔK</td>
+                <td colspan="2" id="s-kloss" style="color:var(--c-net);">—</td>
+                <td id="s-impulse" title="碰撞衝量大小 J">J = —</td>
+              </tr>
+              <tr id="row-angle" style="display:none;">
+                <td>撞後速度夾角 α+β</td>
+                <td colspan="3" id="s-angle" style="color:var(--primary); font-weight:800;">—</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div id="l2-insight" class="insight-banner">
+            恢復係數 e = 1.00（完全彈性碰撞），且軌道光滑（μ<sub>k</sub> = 0）：碰撞前後系統<strong>總動量與總動能皆完全守恆</strong>。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LAB 3: STACKED TWO-BLOCK FRICTION ==================== -->
+  <section id="view-lab3" class="lab-view">
+    <div class="stage-col">
+      <div class="card canvas-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            雙木塊疊加畫布
+            <span id="l3-status-badge" class="status-pill status-moving">共同加速（AB 靜摩擦）</span>
+          </h2>
+          <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); white-space: nowrap;">
+            t=<strong id="l3-time">0.00</strong>s ·
+            Δx=<strong id="l3-dx">0.00</strong>m ·
+            v=<strong id="l3-vab">0.0/0.0</strong>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas-lab3" class="sim-canvas"></canvas>
+          <div class="canvas-hint">提示：切換「展開隔離體 FBD」可清楚比對 AB 間作用力與反作用力</div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="l3-btn-play">暫停</button>
+            <button class="btn" id="l3-btn-step" title="單步前進 0.02 秒">單步 +0.02s</button>
+            <button class="btn" id="l3-btn-reset" title="重設時間、位置與速度">重設位置</button>
+            <button class="btn btn-accent" id="l3-btn-ramp" title="從 0 N 緩慢增加外力，觀察從靜止 → 共加速 → 相對滑動的分岔瞬間">
+              自動緩慢增力示範
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <span style="font-size: 11.5px; color: var(--ink-soft); font-weight: 600;">倍速</span>
+            <div class="segmented" id="l3-speed-group">
+              <button data-speed="0.25">0.25x</button>
+              <button data-speed="0.5">0.5x</button>
+              <button data-speed="1" class="active">1x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-bar">
+          <span style="font-weight: 700; color: var(--ink-soft); margin-right: 2px;">顯示圖層：</span>
+          <label class="toggle-chip"><input type="checkbox" id="l3-explode" /><span class="dot" style="background:var(--primary)"></span>展開隔離體 FBD（分離上下木塊）</label>
+          <label class="toggle-chip"><input type="checkbox" id="l3-show-fric" checked /><span class="dot" style="background:var(--c-friction)"></span>摩擦力 (f<sub>B→A</sub>, f<sub>A→B</sub>, f<sub>地</sub>)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l3-show-vert" /><span class="dot" style="background:var(--c-normal)"></span>垂直力 (mg, N<sub>1</sub>, N<sub>2</sub>)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l3-show-net" checked /><span class="dot" style="background:var(--c-net)"></span>合力 (F<sub>net,A</sub>, F<sub>net,B</sub>)</label>
+          <label class="toggle-chip"><input type="checkbox" id="l3-show-vel" checked /><span class="dot" style="background:var(--c-vel)"></span>速度向量 (v<sub>A</sub>, v<sub>B</sub>)</label>
+        </div>
+      </div>
+
+      <!-- Lab 3 Charts -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-title-text">加速度 – 拉力分岔圖（a<sub>A</sub>, a<sub>B</sub> – F）</span></h3>
+            <span class="card-sub">超過 F<sub>臨界</sub> 開始分岔</span>
+          </div>
+          <div class="card-body" style="padding:10px 12px;">
+            <canvas id="chart-l3-af" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><span class="card-title-text">雙木塊 v–t 圖（v<sub>A</sub>, v<sub>B</sub>）</span></h3>
+            <span class="card-sub">重疊=共加速・分開=滑動</span>
+          </div>
+          <div class="card-body" style="padding:10px 12px;">
+            <canvas id="chart-l3-vt" class="chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lab 3 Control Sidebar -->
+    <div class="control-col">
+      <!-- Target & Classic Presets -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">施力位置與經典課堂題型</h3>
+        </div>
+        <div class="card-body">
+          <div class="mode-switch">
+            <button class="mode-btn" id="l3-pull-a">拉上方木塊 A（藍）</button>
+            <button class="mode-btn active" id="l3-pull-b">拉下方木塊 B（紅）</button>
+          </div>
+
+          <div class="preset-grid">
+            <button class="preset-btn" data-l3-preset="smooth-pull-b">
+              <span class="p-title">光滑地面・拉下塊 B</span>
+              <span class="p-sub">摩擦力作為「動力」推動上塊 A</span>
+            </button>
+            <button class="preset-btn" data-l3-preset="smooth-pull-a">
+              <span class="p-title">光滑地面・拉上塊 A</span>
+              <span class="p-sub">對比拉 B：臨界拉力直接減半！</span>
+            </button>
+            <button class="preset-btn" data-l3-preset="rough-pull-b">
+              <span class="p-title">粗糙地面・拉下塊 B</span>
+              <span class="p-sub">靜止 → 共加速 → 相對滑動三階段</span>
+            </button>
+            <button class="preset-btn" data-l3-preset="rough-pull-a-bstatic">
+              <span class="p-title">粗糙地面・拉 A（B 不動）</span>
+              <span class="p-sub">f<sub>s2,max</sub> &gt; f<sub>s1,max</sub>，A 單獨滑出</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 3 Sliders -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">木塊質量、施力與雙介面摩擦係數</h3>
+        </div>
+        <div class="card-body">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name"><span class="dot" style="background:var(--c-fapp)"></span>水平外加拉力 F</span>
+              <span class="val" id="l3-val-f">18.0 N</span>
+            </div>
+            <input type="range" id="l3-f" min="0" max="100" step="0.5" value="18" />
+          </div>
+
+          <div class="ball-panel" style="margin-top:8px; margin-bottom:10px;">
+            <div class="ball-box ball-a">
+              <h4><span class="dot" style="background:var(--c-ball-a)"></span>上木塊 A</h4>
+              <div class="slider-row">
+                <div class="slider-label"><span class="name">質量 m<sub>A</sub></span><span class="val" id="l3-val-ma">2.0 kg</span></div>
+                <input type="range" id="l3-ma" min="1" max="10" step="0.5" value="2" />
+              </div>
+            </div>
+            <div class="ball-box ball-b">
+              <h4><span class="dot" style="background:var(--c-ball-b)"></span>下木塊 B</h4>
+              <div class="slider-row">
+                <div class="slider-label"><span class="name">質量 m<sub>B</sub></span><span class="val" id="l3-val-mb">4.0 kg</span></div>
+                <input type="range" id="l3-mb" min="1" max="12" step="0.5" value="4" />
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--ink-muted); margin-bottom:6px;">
+            介面 ①：A 與 B 之間接觸面
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">AB 靜摩擦係數 μ<sub>s1</sub></span>
+              <span class="val" id="l3-val-mus1">0.50</span>
+            </div>
+            <input type="range" id="l3-mus1" min="0" max="1.0" step="0.02" value="0.50" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">AB 動摩擦係數 μ<sub>k1</sub></span>
+              <span class="val" id="l3-val-muk1">0.40</span>
+            </div>
+            <input type="range" id="l3-muk1" min="0" max="1.0" step="0.02" value="0.40" />
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 10px 0;" />
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700; color:var(--ink-muted);">介面 ②：B 與地面接觸面</span>
+            <div style="display:flex; gap:4px;">
+              <button class="e-badge active" id="l3-gnd-smooth" style="padding:3px 7px;">光滑 μ₂=0</button>
+              <button class="e-badge" id="l3-gnd-rough" style="padding:3px 7px;">粗糙地面</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">地面靜摩擦係數 μ<sub>s2</sub></span>
+              <span class="val" id="l3-val-mus2">0.00</span>
+            </div>
+            <input type="range" id="l3-mus2" min="0" max="0.8" step="0.02" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span class="name">地面動摩擦係數 μ<sub>k2</sub></span>
+              <span class="val" id="l3-val-muk2">0.00</span>
+            </div>
+            <input type="range" id="l3-muk2" min="0" max="0.8" step="0.02" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 3 Telemetry -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">即時受力與臨界值儀表</h3>
+        </div>
+        <div class="card-body">
+          <div class="telemetry-grid">
+            <div class="metric-box mb-fapp">
+              <div class="m-label"><span>上塊加速度 a<sub>A</sub></span></div>
+              <div class="m-val" id="l3-m-aa">3.00 m/s²</div>
+              <div class="m-formula" id="l3-m-fa">Fnet,A = 6.0 N</div>
+            </div>
+            <div class="metric-box mb-net">
+              <div class="m-label"><span>下塊加速度 a<sub>B</sub></span></div>
+              <div class="m-val" id="l3-m-ab">3.00 m/s²</div>
+              <div class="m-formula" id="l3-m-fb">Fnet,B = 12.0 N</div>
+            </div>
+            <div class="metric-box mb-fric">
+              <div class="m-label"><span>AB 摩擦力 f<sub>B→A</sub></span><span id="l3-m-f1type">靜摩擦</span></div>
+              <div class="m-val" id="l3-m-f1">+6.0 N</div>
+              <div class="m-formula" id="l3-m-f1max">f<sub>s1,max</sub>=9.8 · f<sub>k1</sub>=7.8</div>
+            </div>
+            <div class="metric-box mb-norm">
+              <div class="m-label"><span>地面摩擦力 f<sub>地→B</sub></span><span id="l3-m-f2type">光滑</span></div>
+              <div class="m-val" id="l3-m-f2">0.0 N</div>
+              <div class="m-formula" id="l3-m-f2max">f<sub>s2,max</sub>=0.0 · f<sub>k2</sub>=0.0</div>
+            </div>
+            <div class="metric-box mb-grav">
+              <div class="m-label"><span>整體啟動拉力 F<sub>啟</sub></span></div>
+              <div class="m-val" id="l3-m-fstart">0.0 N</div>
+              <div class="m-formula">克服地面靜摩擦</div>
+            </div>
+            <div class="metric-box mb-vel">
+              <div class="m-label"><span>臨界滑動拉力 F<sub>臨界</sub></span></div>
+              <div class="m-val" id="l3-m-fcrit">29.4 N</div>
+              <div class="m-formula">超過即相對滑動</div>
+            </div>
+          </div>
+
+          <div id="l3-insight" class="insight-banner">
+            目前拉力 F 小於臨界滑動拉力，兩木塊以相同加速度一起向右移動；下木塊 B 透過向前的靜摩擦力 f<sub>B→A</sub> 帶動上木塊 A 加速！
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Formula & Guide Modal -->
+<div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>高中物理核心公式與課堂操作指引</h2>
+      <button class="pill-btn" id="btn-close-guide">關閉</button>
+    </div>
+    <div class="modal-content">
+      <h3>實驗室 ①：受力分解、靜摩擦與動摩擦</h3>
+      <div>
+        <span class="formula-chip">F<sub>∥</sub> = F cosφ</span>
+        <span class="formula-chip">F<sub>⊥</sub> = F sinφ</span>
+        <span class="formula-chip">N = mg cosθ − F sinφ</span>
+        <span class="formula-chip">f<sub>s,max</sub> = μ<sub>s</sub> N</span>
+        <span class="formula-chip">f<sub>k</sub> = μ<sub>k</sub> N</span>
+        <span class="formula-chip">F<sub>net</sub> = F<sub>∥</sub> − mg sinθ + f = ma</span>
+      </div>
+      <ul>
+        <li><strong>靜摩擦力與最大靜摩擦力</strong>：點擊「自動緩慢增力示範」，觀察左下方 f–F 圖如何沿 45° 線上升至峰值 f<sub>s,max</sub>，突破瞬間突降至動摩擦力 f<sub>k</sub>，木塊開始加速。</li>
+        <li><strong>斜向上拉為何較省力？</strong>將施力角調為 φ = +30°，向上的分力 F<sub>⊥</sub> 分擔了重力，使正向力 N 變小、摩擦力跟著下降；反之 φ = -30° 斜向下推會加大 N 與摩擦力。</li>
+        <li><strong>斜面下滑臨界條件</strong>：外力 F = 0 時，木塊剛開始下滑的傾角滿足 <span class="formula-chip">tanθ &gt; μ<sub>s</sub></span>。</li>
+      </ul>
+
+      <h3>實驗室 ②：一維 / 二維彈性與非彈性碰撞</h3>
+      <div>
+        <span class="formula-chip">m<sub>A</sub>v<sub>A</sub> + m<sub>B</sub>v<sub>B</sub> = m<sub>A</sub>v'<sub>A</sub> + m<sub>B</sub>v'<sub>B</sub></span>
+        <span class="formula-chip">e = −(v'<sub>B</sub> − v'<sub>A</sub>)<sub>n</sub> / (v<sub>B</sub> − v<sub>A</sub>)<sub>n</sub></span>
+        <span class="formula-chip">K = ½ m v²</span>
+        <span class="formula-chip">v<sub>CM</sub> = (m<sub>A</sub>v<sub>A</sub> + m<sub>B</sub>v<sub>B</sub>) / (m<sub>A</sub> + m<sub>B</sub>)</span>
+      </div>
+      <ul>
+        <li><strong>完全彈性碰撞 (e = 1)</strong>：動量守恆、動能也守恆（ΔK = 0%）。等質量一維正撞會互換速度；等質量二維斜撞（B 球原靜止）撞後兩球速度夾角恆為 <strong>90°</strong>。</li>
+        <li><strong>完全非彈性碰撞 (e = 0)</strong>：撞後沿連心線速度相同（1D 黏合共速），是動能損耗最大的碰撞，但光滑軌道下總動量依然守恆。</li>
+        <li><strong>粗糙軌道 (μ<sub>k</sub> &gt; 0)</strong>：系統受外部摩擦力，總動量與總動能會隨時間衰減；但在極短的碰撞瞬間，內力遠大於摩擦力，撞前撞後瞬間的動量幾乎守恆。</li>
+      </ul>
+
+      <h3>實驗室 ③：雙木塊疊加摩擦力（隔離體法）</h3>
+      <div>
+        <span class="formula-chip">N<sub>1</sub> = m<sub>A</sub>g</span>
+        <span class="formula-chip">N<sub>2</sub> = (m<sub>A</sub> + m<sub>B</sub>)g</span>
+        <span class="formula-chip">f<sub>A→B</sub> = −f<sub>B→A</sub>（作用與反作用力）</span>
+        <span class="formula-chip">光滑面拉 B：F<sub>臨界</sub> = μ<sub>s1</sub>(m<sub>A</sub> + m<sub>B</sub>)g</span>
+        <span class="formula-chip">光滑面拉 A：F<sub>臨界</sub> = μ<sub>s1</sub>m<sub>A</sub>g (1 + m<sub>A</sub>/m<sub>B</sub>)</span>
+      </div>
+      <ul>
+        <li><strong>摩擦力也能當「動力」</strong>：拉動下方木塊 B 時，上方木塊 A 沒有受到外力 F，完全是靠 B 給 A 向前的摩擦力 f<sub>B→A</sub> 才能加速；因此 A 的最大加速度上限為 μ<sub>s1</sub>g。</li>
+        <li><strong>展開隔離體 FBD</strong>：勾選「展開隔離體 FBD」可把上下木塊微幅分開，清楚看出 A、B 兩塊之間的正向力 (N<sub>1</sub>, N'<sub>1</sub>) 與摩擦力 (f<sub>B→A</sub>, f<sub>A→B</sub>) 必為等大反向的力對。</li>
+        <li><strong>解題三步驟</strong>：先假設兩木塊一起加速（整體法求 a<sub>共</sub>）→ 再用隔離法檢查未受外力那塊所需摩擦力是否超過 f<sub>s1,max</sub> → 若超過則改為各自列牛頓第二定律（代入動摩擦力 f<sub>k1</sub>）。</li>
+      </ul>
+
+      <h3>快捷鍵</h3>
+      <p style="margin:0;">
+        <span class="formula-chip">Space</span> 播放 / 暫停 &nbsp;
+        <span class="formula-chip">R</span> 重設當前實驗 &nbsp;
+        <span class="formula-chip">.</span> 單步前進 0.02 秒
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== SHARED UTILITIES ====================
+  let GRAVITY = 9.8;
+  let activeLab = 'lab1';
+
+  const COLORS = {
+    fapp: '#2563eb',
+    fappComp: '#3b82f6',
+    gravity: '#7c3aed',
+    normal: '#059669',
+    friction: '#d97706',
+    net: '#dc2626',
+    vel: '#0891b2',
+    ballA: '#2563eb',
+    ballB: '#e11d48',
+    cm: '#7c3aed',
+    ink: '#0f172a',
+    muted: '#64748b',
+    grid: '#e2e8f0'
+  };
+
+  function setupHiDPI(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(10, Math.round(rect.width));
+    const h = Math.max(10, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, opts = {}) {
+    const {
+      color = '#2563eb',
+      width = 2.6,
+      headLen = 10,
+      dashed = false,
+      label = '',
+      labelOffset = { x: 0, y: -10 },
+      labelAnchor = 'tip', // 'tip' | 'mid'
+      clampBounds = null,  // { w, h } in current coordinate space
+      glow = false
+    } = opts;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+
+    const ang = Math.atan2(dy, dx);
+    const hl = Math.min(headLen, len * 0.45);
+    const ex = x2 - Math.cos(ang) * (hl * 0.65);
+    const ey = y2 - Math.sin(ang) * (hl * 0.65);
+
+    ctx.save();
+    if (glow) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+    }
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([5, 4]);
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - Math.PI / 6.5), y2 - hl * Math.sin(ang - Math.PI / 6.5));
+    ctx.lineTo(x2 - hl * Math.cos(ang + Math.PI / 6.5), y2 - hl * Math.sin(ang + Math.PI / 6.5));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.shadowBlur = 0;
+      ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+      const ax = labelAnchor === 'mid' ? (x1 + x2) / 2 : x2;
+      const ay = labelAnchor === 'mid' ? (y1 + y2) / 2 : y2;
+      let lx = ax + (labelOffset.x || 0);
+      let ly = ay + (labelOffset.y || 0);
+      const tw = ctx.measureText(label).width;
+      if (clampBounds) {
+        const minX = clampBounds.minX ?? 8;
+        const maxX = clampBounds.maxX ?? (clampBounds.w - 8);
+        const minY = clampBounds.minY ?? 14;
+        const maxY = clampBounds.maxY ?? (clampBounds.h - 12);
+        lx = Math.max(minX + tw / 2, Math.min(maxX - tw / 2, lx));
+        ly = Math.max(minY, Math.min(maxY, ly));
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath();
+      ctx.roundRect(lx - tw / 2 - 4, ly - 9.5, tw + 8, 17, 4);
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly - 0.5);
+    }
+    ctx.restore();
+  }
+
+  function fmt(n, d = 2) {
+    if (!Number.isFinite(n)) return '—';
+    const v = Math.abs(n) < 1e-6 ? 0 : n;
+    return v.toFixed(d);
+  }
+
+  // ==================== LAB 1: FORCES & FRICTION ====================
+  const l1 = {
+    mass: 5.0,
+    thetaDeg: 0,
+    fApp: 18.0,
+    phiDeg: 0,
+    muS: 0.45,
+    muK: 0.30,
+    v0: 0.0,
+    x: 0.0,
+    v: 0.0,
+    a: 0.0,
+    t: 0.0,
+    running: true,
+    speed: 1.0,
+    autoRamp: false,
+    showForces: true,
+    showComp: true,
+    showNet: true,
+    showVel: true,
+    showAxes: true,
+    // Derived live quantities
+    fPar: 0,
+    fPerp: 0,
+    wPar: 0,
+    wPerp: 0,
+    normal: 0,
+    fDrive: 0,
+    fMaxS: 0,
+    fKin: 0,
+    friction: 0,
+    fNet: 0,
+    state: 'rest', // 'rest' | 'critical' | 'moving' | 'liftoff'
+    vtHistory: [{ t: 0, v: 0 }],
+    draggingForce: false,
+    // Last drawn geometry for hit-testing
+    blockScreenCenter: { x: 350, y: 210 },
+    forceTipScreen: { x: 420, y: 210 },
+    forceScale: 2.2
+  };
+
+  function computeLab1Forces() {
+    const theta = l1.thetaDeg * Math.PI / 180;
+    const phi = l1.phiDeg * Math.PI / 180;
+    const W = l1.mass * GRAVITY;
+
+    l1.wPar = W * Math.sin(theta);       // magnitude pulling down-slope (-x)
+    l1.wPerp = W * Math.cos(theta);      // magnitude pushing into slope (-y)
+    l1.fPar = l1.fApp * Math.cos(phi);   // along +x (up-slope / right)
+    l1.fPerp = l1.fApp * Math.sin(phi);  // along +y (away from surface)
+
+    const rawN = l1.wPerp - l1.fPerp;
+    const liftoff = rawN <= 0.001;
+    l1.normal = Math.max(0, rawN);
+    l1.fMaxS = l1.muS * l1.normal;
+    l1.fKin = l1.muK * l1.normal;
+
+    // Driving force along +x (excluding friction)
+    l1.fDrive = l1.fPar - l1.wPar;
+
+    const EPS_V = 0.008;
+    if (liftoff) {
+      l1.friction = 0;
+      l1.fNet = l1.fDrive;
+      l1.a = l1.fNet / l1.mass;
+      l1.state = 'liftoff';
+      return;
+    }
+
+    if (Math.abs(l1.v) < EPS_V) {
+      if (Math.abs(l1.fDrive) <= l1.fMaxS + 1e-6) {
+        l1.friction = -l1.fDrive;
+        l1.fNet = 0;
+        l1.a = 0;
+        l1.v = 0;
+        if (l1.fMaxS > 0.1 && Math.abs(l1.fDrive) > 0.88 * l1.fMaxS) {
+          l1.state = 'critical';
+        } else {
+          l1.state = 'rest';
+        }
+      } else {
+        const dir = Math.sign(l1.fDrive);
+        l1.friction = -dir * l1.fKin;
+        l1.fNet = l1.fDrive + l1.friction;
+        l1.a = l1.fNet / l1.mass;
+        l1.state = 'moving';
+      }
+    } else {
+      const dir = Math.sign(l1.v);
+      l1.friction = -dir * l1.fKin;
+      l1.fNet = l1.fDrive + l1.friction;
+      l1.a = l1.fNet / l1.mass;
+      l1.state = 'moving';
+    }
+  }
+
+  function stepLab1(dt) {
+    const subSteps = 10;
+    const h = dt / subSteps;
+
+    for (let i = 0; i < subSteps; i++) {
+      if (l1.autoRamp) {
+        l1.fApp = Math.min(120, l1.fApp + 7.5 * h);
+        if (l1.fApp >= 65 || (l1.state === 'moving' && l1.fApp > l1.fMaxS + 14)) {
+          l1.autoRamp = false;
+          document.getElementById('l1-btn-ramp').classList.remove('active');
+          document.getElementById('l1-btn-ramp').textContent = '自動緩慢增力示範';
+        }
+      }
+
+      computeLab1Forces();
+      const prevV = l1.v;
+      const nextV = prevV + l1.a * h;
+
+      // Clean zero-crossing static lock
+      if (prevV !== 0 && Math.sign(prevV) !== Math.sign(nextV)) {
+        if (Math.abs(l1.fDrive) <= l1.fMaxS + 1e-6) {
+          l1.v = 0;
+          l1.a = 0;
+        } else {
+          l1.v = nextV;
+        }
+      } else {
+        l1.v = Math.max(-45, Math.min(45, nextV));
+      }
+
+      l1.x += l1.v * h;
+      l1.t += h;
+    }
+
+    computeLab1Forces();
+
+    // Record v-t curve (keep last 15 seconds)
+    const last = l1.vtHistory[l1.vtHistory.length - 1];
+    if (!last || l1.t - last.t >= 0.03) {
+      l1.vtHistory.push({ t: l1.t, v: l1.v });
+      while (l1.vtHistory.length > 500) {
+        l1.vtHistory.shift();
+      }
+    }
+
+    if (l1.autoRamp) {
+      document.getElementById('l1-fapp').value = l1.fApp;
+      document.getElementById('l1-val-fapp').textContent = `${fmt(l1.fApp, 1)} N`;
+    }
+  }
+
+  function resetLab1Motion() {
+    l1.x = 0;
+    l1.v = l1.v0;
+    l1.t = 0;
+    l1.vtHistory = [{ t: 0, v: l1.v0 }];
+    computeLab1Forces();
+    updateLab1UI();
+  }
+
+  function updateLab1UI() {
+    computeLab1Forces();
+    document.getElementById('l1-time').textContent = fmt(l1.t, 2);
+    document.getElementById('l1-pos').textContent = fmt(l1.x, 2);
+    document.getElementById('l1-vel').textContent = fmt(l1.v, 2);
+
+    const badge = document.getElementById('l1-status-badge');
+    badge.className = 'status-pill';
+    if (l1.state === 'liftoff') {
+      badge.classList.add('status-air');
+      badge.textContent = '向上分力超過重力（N = 0 離地）';
+    } else if (l1.state === 'moving') {
+      badge.classList.add('status-moving');
+      const dirTxt = l1.v >= 0 ? '往 +x' : '往 −x';
+      badge.textContent = l1.muS === 0
+        ? `滑動中（光滑無摩擦・${dirTxt}）`
+        : `滑動中（動摩擦・${dirTxt}）`;
+    } else if (l1.state === 'critical') {
+      badge.classList.add('status-critical');
+      badge.textContent = '接近臨界滑動！';
+    } else {
+      badge.classList.add('status-rest');
+      badge.textContent = l1.muS === 0 ? '靜止（光滑表面・合力為 0）' : '靜止（靜摩擦平衡）';
+    }
+
+    document.getElementById('l1-m-fcomp').textContent = `${fmt(l1.fPar, 1)} / ${fmt(l1.fPerp, 1)} N`;
+    document.getElementById('l1-m-wcomp').textContent = `${fmt(l1.wPar, 1)} / ${fmt(l1.wPerp, 1)} N`;
+    document.getElementById('l1-m-normal').textContent = `${fmt(l1.normal, 1)} N`;
+    document.getElementById('l1-m-fric').textContent = `${fmt(l1.friction, 1)} N`;
+    document.getElementById('l1-m-ftype').textContent =
+      l1.muS === 0 ? '光滑無摩擦' : (l1.state === 'moving' ? '動摩擦 f_k' : '靜摩擦 f_s');
+    document.getElementById('l1-m-fmax').innerHTML =
+      `f<sub>s,max</sub>=${fmt(l1.fMaxS, 1)} · f<sub>k</sub>=${fmt(l1.fKin, 1)} N`;
+    document.getElementById('l1-m-net').textContent = `${fmt(l1.fNet, 2)} N`;
+    document.getElementById('l1-m-acc').textContent = `${fmt(l1.a, 2)} m/s²`;
+
+    // Teaching Insight Banner
+    const insight = document.getElementById('l1-insight');
+    insight.className = 'insight-banner';
+    if (l1.state === 'liftoff') {
+      insight.classList.add('warn');
+      insight.innerHTML = `<strong>注意：</strong>施力的垂直向上分力 F<sub>⊥</sub> (${fmt(l1.fPerp, 1)} N) 已超過重力垂直分量 (${fmt(l1.wPerp, 1)} N)，正向力 N 降為 0，木塊已脫離表面！`;
+    } else if (l1.muS === 0) {
+      insight.innerHTML = `<strong>光滑表面 (μ = 0)：</strong>沒有摩擦力阻礙。${Math.abs(l1.fNet) < 0.01 ? '合力為 0，木塊維持等速直線運動或靜止（牛頓第一定律）。' : `沿面合力為 ${fmt(l1.fNet, 1)} N，木塊以 ${fmt(l1.a, 2)} m/s² 等加速運動。`}`;
+    } else if (l1.state === 'rest' || l1.state === 'critical') {
+      const margin = l1.fMaxS - Math.abs(l1.fDrive);
+      if (l1.thetaDeg > 0 && l1.fApp === 0) {
+        const critAngle = (Math.atan(l1.muS) * 180 / Math.PI).toFixed(1);
+        insight.innerHTML = `<strong>斜面平衡：</strong>重力下滑分力 mg sinθ = ${fmt(l1.wPar, 1)} N ≤ 最大靜摩擦力 ${fmt(l1.fMaxS, 1)} N。若將傾角調大超過臨界角 <strong>${critAngle}°</strong>（tanθ &gt; μ<sub>s</sub>），木塊就會開始下滑！`;
+      } else {
+        insight.innerHTML = `<strong>靜摩擦平衡：</strong>沿面驅動力 |F<sub>驅</sub>| = ${fmt(Math.abs(l1.fDrive), 1)} N，尚差 <strong>${fmt(margin, 1)} N</strong> 才會突破最大靜摩擦力 f<sub>s,max</sub> = ${fmt(l1.fMaxS, 1)} N。${l1.phiDeg > 5 ? '（斜向上拉減小了正向力 N，讓突破門檻降低！）' : l1.phiDeg < -5 ? '（斜向下推加大了正向力 N，讓摩擦力變大！）' : ''}`;
+      }
+    } else {
+      const decel = l1.v * l1.a < -0.01;
+      insight.innerHTML = decel
+        ? `<strong>動摩擦減速中：</strong>動摩擦力 f<sub>k</sub> = ${fmt(l1.fKin, 1)} N 與運動方向相反，使木塊以 a = ${fmt(l1.a, 2)} m/s² 減速。`
+        : `<strong>已突破靜摩擦！</strong>摩擦力從 f<sub>s,max</sub> (${fmt(l1.fMaxS, 1)} N) 降至較小的動摩擦力 f<sub>k</sub> (${fmt(l1.fKin, 1)} N)，淨合力 F<sub>net</sub> = ${fmt(l1.fNet, 1)} N，加速度 a = ${fmt(l1.a, 2)} m/s²。`;
+    }
+  }
+
+  function drawLab1() {
+    const canvas = document.getElementById('canvas-lab1');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    // Background sky / studio grid
+    ctx.fillStyle = '#fafcff';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle background grid
+    ctx.strokeStyle = '#eef2f7';
+    ctx.lineWidth = 1;
+    const gridStep = 36;
+    for (let gx = 0; gx < w; gx += gridStep) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for (let gy = 0; gy < h; gy += gridStep) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+
+    const theta = l1.thetaDeg * Math.PI / 180;
+    const pivotX = w * 0.48;
+    const pivotY = l1.thetaDeg > 0 ? h * 0.54 : h * 0.59;
+
+    // Ground reference dashed line when tilted
+    if (l1.thetaDeg > 0) {
+      ctx.save();
+      const refX = pivotX - 155;
+      const refY = pivotY + 155 * Math.tan(theta);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(refX - 40, refY);
+      ctx.lineTo(refX + 180, refY);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(refX, refY, 44, -theta, 0);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 13px -apple-system, sans-serif';
+      ctx.fillText(`θ = ${l1.thetaDeg}°`, refX + 52, refY - 9);
+      ctx.restore();
+    }
+
+    // Transform into incline-aligned frame (origin at block contact point!)
+    // +X is up-right along incline, +Y is screen down so -Y is up-left normal to surface
+    ctx.save();
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate(-theta);
+
+    const trackHalf = Math.max(w, h) * 0.9;
+    const pxPerMeter = 48;
+    const scrollPx = ((l1.x * pxPerMeter) % 96 + 96) % 96;
+
+    // Draw surface body according to roughness muS
+    const surfHeight = 36;
+    if (l1.muS === 0) {
+      // Glossy frictionless surface
+      const grad = ctx.createLinearGradient(0, 0, 0, surfHeight);
+      grad.addColorStop(0, '#bae6fd');
+      grad.addColorStop(0.35, '#e0f2fe');
+      grad.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-trackHalf, 0, trackHalf * 2, surfHeight);
+      // Glass shine lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-trackHalf, 4);
+      ctx.lineTo(trackHalf, 4);
+      ctx.stroke();
+    } else if (l1.muS <= 0.18) {
+      // Ice surface
+      const grad = ctx.createLinearGradient(0, 0, 0, surfHeight);
+      grad.addColorStop(0, '#dbeafe');
+      grad.addColorStop(1, '#93c5fd');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-trackHalf, 0, trackHalf * 2, surfHeight);
+    } else if (l1.muS <= 0.55) {
+      // Wood plank
+      const grad = ctx.createLinearGradient(0, 0, 0, surfHeight);
+      grad.addColorStop(0, '#fde68a');
+      grad.addColorStop(1, '#d97706');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-trackHalf, 0, trackHalf * 2, surfHeight);
+      // Wood grain scrolling stripes
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.22)';
+      ctx.lineWidth = 1.5;
+      for (let sx = -trackHalf - scrollPx; sx < trackHalf; sx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(sx, 8);
+        ctx.lineTo(sx + 30, 8);
+        ctx.moveTo(sx + 14, 20);
+        ctx.lineTo(sx + 44, 20);
+        ctx.stroke();
+      }
+    } else {
+      // Rough sandpaper / asphalt
+      const grad = ctx.createLinearGradient(0, 0, 0, surfHeight);
+      grad.addColorStop(0, '#94a3b8');
+      grad.addColorStop(1, '#475569');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-trackHalf, 0, trackHalf * 2, surfHeight);
+    }
+
+    // Surface roughness teeth along top edge (proportional to muS)
+    if (l1.muS > 0) {
+      const toothAmp = Math.min(5.5, l1.muS * 5.2);
+      const toothStep = l1.muS > 0.55 ? 8 : 14;
+      const toothScroll = ((l1.x * pxPerMeter) % toothStep + toothStep) % toothStep;
+      ctx.strokeStyle = l1.muS > 0.55 ? '#334155' : (l1.muS > 0.18 ? '#92400e' : '#3b82f6');
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let tx = -trackHalf - toothScroll; tx < trackHalf; tx += toothStep) {
+        ctx.moveTo(tx, 0);
+        ctx.lineTo(tx + toothStep * 0.5, -toothAmp);
+        ctx.lineTo(tx + toothStep, 0);
+      }
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-trackHalf, 0);
+      ctx.lineTo(trackHalf, 0);
+      ctx.stroke();
+    }
+
+    // Scrolling distance ruler ticks every 2 meters
+    const metersSpan = Math.ceil(trackHalf / pxPerMeter) + 2;
+    const centerMeter = Math.round(l1.x);
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.font = '600 11px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    for (let m = centerMeter - metersSpan; m <= centerMeter + metersSpan; m++) {
+      const mx = (m - l1.x) * pxPerMeter;
+      const isMajor = m % 2 === 0;
+      ctx.beginPath();
+      ctx.moveTo(mx, 0);
+      ctx.lineTo(mx, isMajor ? 11 : 6);
+      ctx.stroke();
+      if (isMajor) {
+        ctx.fillText(`${m}m`, mx, 25);
+      }
+    }
+
+    // Optional Incline Coordinate Axes
+    if (l1.showAxes) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-175, -34);
+      ctx.lineTo(195, -34);
+      ctx.moveTo(0, 75);
+      ctx.lineTo(0, -162);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 11px -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('+x (沿面)', 146, -42);
+      ctx.fillText('+y (垂直面)', 8, -152);
+      ctx.restore();
+    }
+
+    // Block geometry (scale subtly with mass)
+    const blockW = 74 + Math.sqrt(l1.mass) * 7;
+    const blockH = 52 + Math.sqrt(l1.mass) * 5;
+    const liftGap = l1.state === 'liftoff' ? 12 : 0;
+    const bx = -blockW / 2;
+    const by = -blockH - liftGap;
+    const cx = 0;
+    const cy = by + blockH / 2;
+
+    // Subtle shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+    ctx.beginPath();
+    ctx.roundRect(bx + 3, -3, blockW, 5, 3);
+    ctx.fill();
+
+    // Block body
+    const bGrad = ctx.createLinearGradient(bx, by, bx, by + blockH);
+    bGrad.addColorStop(0, '#ffffff');
+    bGrad.addColorStop(1, '#e2e8f0');
+    ctx.fillStyle = bGrad;
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, blockW, blockH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Mass label tucked cleanly in bottom-left corner of block so vertical N/mg stems never cross it
+    ctx.fillStyle = '#334155';
+    ctx.font = '800 12px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`${fmt(l1.mass, 1)}kg`, bx + 7, by + blockH - 6);
+
+    // Center of mass dot
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dynamic vector scaling (fits cleanly on screen for 1N to 180N)
+    const maxF = Math.max(45, l1.mass * GRAVITY, l1.fApp);
+    const scale = Math.min(2.2, 108 / maxF);
+    l1.forceScale = scale;
+
+    // Store block screen center for drag handle
+    const cosT = Math.cos(-theta);
+    const sinT = Math.sin(-theta);
+    l1.blockScreenCenter = {
+      x: pivotX + cx * cosT - cy * sinT,
+      y: pivotY + cx * sinT + cy * cosT
+    };
+
+    // 1. Basic Forces
+    if (l1.showForces) {
+      // Gravity mg (points straight down in world space -> rotated by +theta in incline frame!)
+      const mgLen = l1.mass * GRAVITY * scale;
+      const gx = -mgLen * Math.sin(theta);
+      const gy = mgLen * Math.cos(theta);
+
+      // Gravity Components (right-triangle decomposition: down along -y, then down-slope along -x)
+      if (l1.showComp && l1.thetaDeg > 0) {
+        drawArrow(ctx, cx, cy, cx, cy + gy, {
+          color: COLORS.gravity,
+          width: 1.8,
+          dashed: true,
+          headLen: 8,
+          label: `mg cosθ=${fmt(l1.wPerp, 1)}`,
+          labelAnchor: 'mid',
+          labelOffset: { x: 52, y: 12 }
+        });
+        drawArrow(ctx, cx, cy + gy, cx + gx, cy + gy, {
+          color: COLORS.gravity,
+          width: 1.8,
+          dashed: true,
+          headLen: 8,
+          label: `mg sinθ=${fmt(l1.wPar, 1)}`,
+          labelAnchor: 'mid',
+          labelOffset: { x: -4, y: 16 }
+        });
+      }
+
+      drawArrow(ctx, cx, cy, cx + gx, cy + gy, {
+        color: COLORS.gravity,
+        width: 2.8,
+        label: `mg = ${fmt(l1.mass * GRAVITY, 1)}N`,
+        labelOffset: { x: l1.thetaDeg > 0 ? -48 : 48, y: l1.thetaDeg > 0 ? -2 : 4 }
+      });
+
+      // Normal Force N (points -y, upward perpendicular to surface)
+      if (l1.normal > 0.1) {
+        const nLen = l1.normal * scale;
+        drawArrow(ctx, cx, cy, cx, cy - nLen, {
+          color: COLORS.normal,
+          width: 2.8,
+          label: `N = ${fmt(l1.normal, 1)}N`,
+          labelOffset: { x: -50, y: 2 }
+        });
+      }
+
+      // Friction Force f (drawn near contact surface for physical realism!)
+      if (Math.abs(l1.friction) > 0.1) {
+        const fLen = l1.friction * scale;
+        const fSym = l1.state === 'moving' ? 'fₖ' : 'fₛ';
+        drawArrow(ctx, cx, -4, cx + fLen, -4, {
+          color: COLORS.friction,
+          width: 3.0,
+          label: `${fSym} = ${fmt(Math.abs(l1.friction), 1)}N`,
+          labelOffset: { x: fLen > 0 ? 34 : -34, y: 16 }
+        });
+      }
+
+      // Applied Force F_app (right-triangle component layout: F∥ along x, then F⊥ vertically from tip of F∥)
+      const fx = l1.fPar * scale;
+      const fy = -l1.fPerp * scale; // +fPerp is upward (-y in canvas)
+      if (l1.fApp > 0.1) {
+        if (l1.showComp && Math.abs(l1.phiDeg) > 1) {
+          drawArrow(ctx, cx, cy, cx + fx, cy, {
+            color: COLORS.fappComp,
+            width: 1.8,
+            dashed: true,
+            headLen: 8,
+            label: `F∥=${fmt(l1.fPar, 1)}`,
+            labelAnchor: 'mid',
+            labelOffset: { x: 4, y: fy <= 0 ? 15 : -15 }
+          });
+          drawArrow(ctx, cx + fx, cy, cx + fx, cy + fy, {
+            color: COLORS.fappComp,
+            width: 1.8,
+            dashed: true,
+            headLen: 8,
+            label: `F⊥=${fmt(l1.fPerp, 1)}`,
+            labelAnchor: 'mid',
+            labelOffset: { x: 38, y: 0 }
+          });
+        }
+
+        drawArrow(ctx, cx, cy, cx + fx, cy + fy, {
+          color: COLORS.fapp,
+          width: 3.2,
+          label: `F = ${fmt(l1.fApp, 1)}N`,
+          labelOffset: { x: 42, y: fy <= 0 ? -12 : 14 }
+        });
+
+        // Interactive draggable handle circle at tip of F_app
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = COLORS.fapp;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(cx + fx, cy + fy, l1.draggingForce ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Subtle drag anchor to pull from 0 N
+        ctx.save();
+        ctx.fillStyle = 'rgba(37,99,235,0.15)';
+        ctx.strokeStyle = COLORS.fapp;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.arc(cx + blockW / 2 + 12, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Compute screen coords of tip for pointer drag hit-test
+      const tipLocalX = l1.fApp > 0.1 ? cx + fx : cx + blockW / 2 + 12;
+      const tipLocalY = l1.fApp > 0.1 ? cy + fy : cy;
+      l1.forceTipScreen = {
+        x: pivotX + tipLocalX * cosT - tipLocalY * sinT,
+        y: pivotY + tipLocalX * sinT + tipLocalY * cosT
+      };
+    }
+
+    // 2. Net Force Arrow (cleanly positioned above block, label placed past arrowhead away from +y axis)
+    if (l1.showNet && Math.abs(l1.fNet) > 0.15) {
+      const netLen = l1.fNet * scale;
+      const ny = by - 26;
+      drawArrow(ctx, cx, ny, cx + netLen, ny, {
+        color: COLORS.net,
+        width: 3.5,
+        headLen: 11,
+        glow: true,
+        label: `合力 Fnet=${fmt(l1.fNet, 1)}N`,
+        labelOffset: { x: netLen > 0 ? 58 : -58, y: 0 }
+      });
+    }
+
+    // 3. Velocity Vector (drawn clearly above Net Force, label placed past arrowhead)
+    if (l1.showVel && Math.abs(l1.v) > 0.05) {
+      const vLen = Math.max(-120, Math.min(120, l1.v * 11));
+      const vy = by - 52;
+      drawArrow(ctx, cx, vy, cx + vLen, vy, {
+        color: COLORS.vel,
+        width: 2.5,
+        headLen: 9,
+        label: `v=${fmt(l1.v, 2)} m/s`,
+        labelOffset: { x: vLen > 0 ? 48 : -48, y: 0 }
+      });
+    }
+
+    ctx.restore();
+
+    // Top-left Legend HUD
+    ctx.save();
+    const hudItems = [
+      { c: COLORS.fapp, t: '外力 F' },
+      { c: COLORS.gravity, t: '重力 mg' },
+      { c: COLORS.normal, t: '正向力 N' },
+      { c: COLORS.friction, t: '摩擦力 f' },
+      { c: COLORS.net, t: '合力 Fnet' }
+    ];
+    let lx = 14;
+    ctx.font = '600 11.5px -apple-system, sans-serif';
+    for (const item of hudItems) {
+      ctx.fillStyle = item.c;
+      ctx.beginPath();
+      ctx.arc(lx + 4, 18, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.t, lx + 12, 18);
+      lx += ctx.measureText(item.t).width + 24;
+    }
+    ctx.restore();
+  }
+
+  function drawFrictionChart() {
+    const canvas = document.getElementById('chart-l1-friction');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 44, r: 16, t: 18, b: 32 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const fMax = Math.max(35, l1.fMaxS * 1.65, Math.abs(l1.fDrive) * 1.15);
+    const yMax = Math.max(25, l1.fMaxS * 1.35, 10);
+
+    const toX = (val) => pad.l + (Math.min(val, fMax) / fMax) * pw;
+    const toY = (val) => pad.t + ph - (Math.min(val, yMax) / yMax) * ph;
+
+    // Grid lines
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    // Axis Labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('|沿面驅動力 F驅| (N)', pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('|摩擦力 f| (N)', 0, 0);
+    ctx.restore();
+
+    // Theoretical curve: static ramp -> drop -> kinetic flat line
+    const xCrit = toX(l1.fMaxS);
+    const yCrit = toY(l1.fMaxS);
+    const yKin = toY(l1.fKin);
+
+    // Static region shading
+    if (l1.fMaxS > 0.05) {
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+      ctx.fillRect(pad.l, pad.t, xCrit - pad.l, ph);
+      ctx.fillStyle = '#b45309';
+      ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      if (xCrit - pad.l > 42) {
+        ctx.fillText('靜摩擦區', (pad.l + xCrit) / 2, pad.t + 12);
+      }
+      ctx.fillStyle = '#0369a1';
+      if (w - pad.r - xCrit > 52) {
+        ctx.fillText('動摩擦區', (xCrit + w - pad.r) / 2, pad.t + 12);
+      }
+
+      // Dashed reference lines
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xCrit, pad.t + ph);
+      ctx.lineTo(xCrit, yCrit);
+      ctx.lineTo(pad.l, yCrit);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Curve stroke
+    ctx.strokeStyle = COLORS.friction;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    ctx.lineTo(xCrit, yCrit);
+    ctx.stroke();
+
+    // Vertical drop dashed
+    if (l1.fMaxS > l1.fKin + 0.05) {
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xCrit, yCrit);
+      ctx.lineTo(xCrit, yKin);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Kinetic plateau
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(xCrit, yKin);
+    ctx.lineTo(w - pad.r, yKin);
+    ctx.stroke();
+
+    // Annotations
+    ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    if (l1.fMaxS > 0.05) {
+      ctx.fillStyle = '#b45309';
+      ctx.fillText(`fs,max=${fmt(l1.fMaxS, 1)}`, Math.min(w - 82, xCrit + 4), Math.max(pad.t + 14, yCrit - 4));
+    }
+    ctx.fillStyle = '#0369a1';
+    ctx.fillText(`fk=${fmt(l1.fKin, 1)}`, w - pad.r - 58, Math.max(pad.t + 26, yKin - 6));
+
+    // Current live operating dot
+    const curX = toX(Math.abs(l1.fDrive));
+    const curY = toY(Math.abs(l1.friction));
+    ctx.fillStyle = COLORS.net;
+    ctx.beginPath();
+    ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawVTChart() {
+    const canvas = document.getElementById('chart-l1-vt');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 44, r: 16, t: 18, b: 32 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const hist = l1.vtHistory;
+    const tMax = Math.max(6, hist[hist.length - 1]?.t || 6);
+    const tMin = Math.max(0, tMax - 12);
+
+    let vAbs = 6;
+    for (const p of hist) {
+      if (p.t >= tMin) vAbs = Math.max(vAbs, Math.abs(p.v) * 1.18);
+    }
+    vAbs = Math.ceil(vAbs / 2) * 2;
+
+    const toX = (t) => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+    const toY = (v) => pad.t + ph / 2 - (v / vAbs) * (ph / 2);
+
+    // Zero velocity midline
+    const y0 = toY(0);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, y0);
+    ctx.lineTo(w - pad.r, y0);
+    ctx.stroke();
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    // Y ticks
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`+${vAbs}`, pad.l - 5, pad.t + 4);
+    ctx.fillText('0', pad.l - 5, y0);
+    ctx.fillText(`-${vAbs}`, pad.l - 5, pad.t + ph - 4);
+
+    // Labels
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`時間 t (${fmt(tMin, 0)}–${fmt(tMax, 1)} s)`, pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('速度 v (m/s)', 0, 0);
+    ctx.restore();
+
+    // Plot v-t curve
+    if (hist.length > 1) {
+      ctx.strokeStyle = COLORS.vel;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let started = false;
+      for (const pt of hist) {
+        if (pt.t < tMin) continue;
+        const px = toX(pt.t);
+        const py = toY(pt.v);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Current dot + acceleration badge
+    const last = hist[hist.length - 1] || { t: 0, v: 0 };
+    ctx.fillStyle = COLORS.vel;
+    ctx.beginPath();
+    ctx.arc(toX(last.t), toY(last.v), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 11px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`a = ${fmt(l1.a, 2)} m/s²`, w - pad.r - 4, pad.t + 10);
+  }
+
+  // ==================== LAB 2: COLLISIONS (1D & 2D) ====================
+  const l2 = {
+    mode: '1d', // '1d' | '2d'
+    e: 1.0,
+    muK: 0.0,
+    running: false,
+    speed: 1.0,
+    t: 0,
+    walls: true,
+    showVel: true,
+    showMom: false,
+    showCM: true,
+    showTrail: true,
+    // Arena world dimensions in meters
+    worldW: 16.0,
+    worldH: 9.0,
+    // Initial params
+    init: {
+      mA: 2.0, vA: 6.0,
+      mB: 2.0, vB: 0.0,
+      offsetRatio: 0.55 // 2D impact parameter as fraction of (rA + rB)
+    },
+    // Live ball states
+    a: { x: 4, y: 4.5, vx: 6, vy: 0, m: 2, r: 0.45 },
+    b: { x: 10, y: 4.5, vx: 0, vy: 0, m: 2, r: 0.45 },
+    trailsA: [],
+    trailsB: [],
+    trailsCM: [],
+    collided: false,
+    impactFlash: 0,
+    impactPoint: null,
+    impactNormal: null,
+    draggingOffset: false,
+    snapshot: null
+  };
+
+  function ballRadius(mass) {
+    return 0.34 + Math.cbrt(mass) * 0.14;
+  }
+
+  function resetLab2() {
+    l2.running = false;
+    l2.t = 0;
+    l2.collided = false;
+    l2.impactFlash = 0;
+    l2.impactPoint = null;
+    l2.impactNormal = null;
+    l2.snapshot = null;
+
+    const rA = ballRadius(l2.init.mA);
+    const rB = ballRadius(l2.init.mB);
+    const cy = l2.worldH / 2;
+    const offsetY = l2.mode === '2d' ? -l2.init.offsetRatio * (rA + rB) : 0;
+
+    l2.a = {
+      x: 4.0,
+      y: cy + offsetY,
+      vx: l2.init.vA,
+      vy: 0,
+      m: l2.init.mA,
+      r: rA
+    };
+    l2.b = {
+      x: 9.8,
+      y: cy,
+      vx: l2.init.vB,
+      vy: 0,
+      m: l2.init.mB,
+      r: rB
+    };
+
+    l2.trailsA = [{ x: l2.a.x, y: l2.a.y }];
+    l2.trailsB = [{ x: l2.b.x, y: l2.b.y }];
+    const cm = getLab2CM();
+    l2.trailsCM = [{ x: cm.x, y: cm.y }];
+
+    document.getElementById('l2-btn-play').textContent = '發射 / 播放';
+    updateLab2UI();
+  }
+
+  function getLab2CM() {
+    const M = l2.a.m + l2.b.m;
+    return {
+      x: (l2.a.m * l2.a.x + l2.b.m * l2.b.x) / M,
+      y: (l2.a.m * l2.a.y + l2.b.m * l2.b.y) / M,
+      vx: (l2.a.m * l2.a.vx + l2.b.m * l2.b.vx) / M,
+      vy: (l2.a.m * l2.a.vy + l2.b.m * l2.b.vy) / M
+    };
+  }
+
+  function getLab2EnergyMomentum() {
+    const pxA = l2.a.m * l2.a.vx;
+    const pyA = l2.a.m * l2.a.vy;
+    const pxB = l2.b.m * l2.b.vx;
+    const pyB = l2.b.m * l2.b.vy;
+    const kA = 0.5 * l2.a.m * (l2.a.vx * l2.a.vx + l2.a.vy * l2.a.vy);
+    const kB = 0.5 * l2.b.m * (l2.b.vx * l2.b.vx + l2.b.vy * l2.b.vy);
+    return {
+      pxA, pyA, pxB, pyB,
+      pxTot: pxA + pxB,
+      pyTot: pyA + pyB,
+      kA, kB,
+      kTot: kA + kB
+    };
+  }
+
+  function applyFrictionToBall(ball, dt) {
+    if (l2.muK <= 0) return;
+    const spd = Math.hypot(ball.vx, ball.vy);
+    if (spd < 1e-5) {
+      ball.vx = 0;
+      ball.vy = 0;
+      return;
+    }
+    const decel = l2.muK * GRAVITY * dt;
+    if (decel >= spd) {
+      ball.vx = 0;
+      ball.vy = 0;
+    } else {
+      const factor = (spd - decel) / spd;
+      ball.vx *= factor;
+      ball.vy *= factor;
+    }
+  }
+
+  function stepLab2(dt) {
+    const subSteps = 20;
+    const h = dt / subSteps;
+
+    for (let s = 0; s < subSteps; s++) {
+      // Friction deceleration
+      applyFrictionToBall(l2.a, h);
+      applyFrictionToBall(l2.b, h);
+
+      // Integrate positions
+      l2.a.x += l2.a.vx * h;
+      l2.a.y += l2.a.vy * h;
+      l2.b.x += l2.b.vx * h;
+      l2.b.y += l2.b.vy * h;
+
+      // Ball-Ball Collision Check
+      const dx = l2.b.x - l2.a.x;
+      const dy = l2.b.y - l2.a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = l2.a.r + l2.b.r;
+
+      if (dist <= minDist && dist > 1e-9) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const rvx = l2.a.vx - l2.b.vx;
+        const rvy = l2.a.vy - l2.b.vy;
+        const vRelN = rvx * nx + rvy * ny; // positive when approaching
+
+        if (vRelN > 1e-6) {
+          // Snapshot BEFORE first collision
+          const preEM = getLab2EnergyMomentum();
+          const preVA = { x: l2.a.vx, y: l2.a.vy };
+          const preVB = { x: l2.b.vx, y: l2.b.vy };
+
+          // Exact impulse
+          const invMassSum = (1 / l2.a.m) + (1 / l2.b.m);
+          const J = ((1 + l2.e) * vRelN) / invMassSum;
+
+          l2.a.vx -= (J / l2.a.m) * nx;
+          l2.a.vy -= (J / l2.a.m) * ny;
+          l2.b.vx += (J / l2.b.m) * nx;
+          l2.b.vy += (J / l2.b.m) * ny;
+
+          if (l2.mode === '1d') {
+            l2.a.vy = 0;
+            l2.b.vy = 0;
+          }
+
+          // Separate overlap proportionally
+          const overlap = minDist - dist;
+          const wA = (1 / l2.a.m) / invMassSum;
+          const wB = (1 / l2.b.m) / invMassSum;
+          l2.a.x -= nx * overlap * wA;
+          l2.a.y -= ny * overlap * wA;
+          l2.b.x += nx * overlap * wB;
+          l2.b.y += ny * overlap * wB;
+
+          const postEM = getLab2EnergyMomentum();
+          l2.impactFlash = 1.0;
+          l2.impactPoint = { x: l2.a.x + nx * l2.a.r, y: l2.a.y + ny * l2.a.r };
+          l2.impactNormal = { x: nx, y: ny };
+
+          if (!l2.collided) {
+            l2.collided = true;
+            // Compute scattering angle between post-collision velocities in 2D
+            let angleDeg = null;
+            const sA = Math.hypot(l2.a.vx, l2.a.vy);
+            const sB = Math.hypot(l2.b.vx, l2.b.vy);
+            if (l2.mode === '2d' && sA > 0.05 && sB > 0.05) {
+              const cosAng = Math.max(-1, Math.min(1, (l2.a.vx * l2.b.vx + l2.a.vy * l2.b.vy) / (sA * sB)));
+              angleDeg = Math.acos(cosAng) * 180 / Math.PI;
+            }
+
+            l2.snapshot = {
+              preVA, preVB,
+              postVA: { x: l2.a.vx, y: l2.a.vy },
+              postVB: { x: l2.b.vx, y: l2.b.vy },
+              preEM, postEM,
+              impulse: J,
+              kLoss: Math.max(0, preEM.kTot - postEM.kTot),
+              kLossPct: preEM.kTot > 1e-6 ? Math.max(0, (preEM.kTot - postEM.kTot) / preEM.kTot * 100) : 0,
+              angleDeg
+            };
+          }
+        }
+      }
+
+      // Elastic Walls (optional)
+      if (l2.walls) {
+        for (const ball of [l2.a, l2.b]) {
+          if (ball.x - ball.r < 0.25) {
+            ball.x = 0.25 + ball.r;
+            ball.vx = Math.abs(ball.vx);
+          } else if (ball.x + ball.r > l2.worldW - 0.25) {
+            ball.x = l2.worldW - 0.25 - ball.r;
+            ball.vx = -Math.abs(ball.vx);
+          }
+          if (l2.mode === '2d') {
+            if (ball.y - ball.r < 0.25) {
+              ball.y = 0.25 + ball.r;
+              ball.vy = Math.abs(ball.vy);
+            } else if (ball.y + ball.r > l2.worldH - 0.25) {
+              ball.y = l2.worldH - 0.25 - ball.r;
+              ball.vy = -Math.abs(ball.vy);
+            }
+          }
+        }
+      }
+
+      l2.t += h;
+    }
+
+    if (l2.impactFlash > 0) {
+      l2.impactFlash = Math.max(0, l2.impactFlash - dt * 2.2);
+    }
+
+    // Record trails
+    const lastA = l2.trailsA[l2.trailsA.length - 1];
+    if (!lastA || Math.hypot(l2.a.x - lastA.x, l2.a.y - lastA.y) > 0.14) {
+      l2.trailsA.push({ x: l2.a.x, y: l2.a.y });
+      if (l2.trailsA.length > 160) l2.trailsA.shift();
+    }
+    const lastB = l2.trailsB[l2.trailsB.length - 1];
+    if (!lastB || Math.hypot(l2.b.x - lastB.x, l2.b.y - lastB.y) > 0.14) {
+      l2.trailsB.push({ x: l2.b.x, y: l2.b.y });
+      if (l2.trailsB.length > 160) l2.trailsB.shift();
+    }
+    const cm = getLab2CM();
+    const lastCM = l2.trailsCM[l2.trailsCM.length - 1];
+    if (!lastCM || Math.hypot(cm.x - lastCM.x, cm.y - lastCM.y) > 0.14) {
+      l2.trailsCM.push({ x: cm.x, y: cm.y });
+      if (l2.trailsCM.length > 160) l2.trailsCM.shift();
+    }
+  }
+
+  function fmtVel(v) {
+    if (l2.mode === '1d') return `${fmt(v.x, 2)} m/s`;
+    const spd = Math.hypot(v.x, v.y);
+    return `${fmt(spd, 2)} (${fmt(v.x, 1)}, ${fmt(-v.y, 1)})`;
+  }
+
+  function updateLab2UI() {
+    const em = getLab2EnergyMomentum();
+    document.getElementById('l2-time').textContent = fmt(l2.t, 2);
+    document.getElementById('l2-e-head').textContent = fmt(l2.e, 2);
+    document.getElementById('l2-mu-head').textContent = fmt(l2.muK, 2);
+
+    const badge = document.getElementById('l2-status-badge');
+    badge.className = 'status-pill';
+    if (l2.collided) {
+      badge.classList.add('status-moving');
+      badge.textContent = l2.e === 0 && l2.mode === '1d' ? '已碰撞（完全非彈性合體）' : '已發生碰撞（已記錄對照）';
+    } else if (l2.running) {
+      badge.classList.add('status-info');
+      badge.textContent = '接近中…';
+    } else {
+      badge.classList.add('status-rest');
+      badge.textContent = '準備發射';
+    }
+
+    document.getElementById('s-va-now').textContent = fmtVel({ x: l2.a.vx, y: l2.a.vy });
+    document.getElementById('s-vb-now').textContent = fmtVel({ x: l2.b.vx, y: l2.b.vy });
+    document.getElementById('s-px-now').textContent = `${fmt(em.pxTot, 2)}`;
+    document.getElementById('s-py-now').textContent = `${fmt(-em.pyTot, 2)}`;
+    document.getElementById('s-k-now').textContent = `${fmt(em.kTot, 2)} J`;
+
+    document.getElementById('row-py').style.display = l2.mode === '2d' ? '' : 'none';
+    document.getElementById('row-angle').style.display = l2.mode === '2d' ? '' : 'none';
+
+    const snap = l2.snapshot;
+    if (snap) {
+      document.getElementById('l2-snap-tag').textContent = '已捕捉首次碰撞瞬間';
+      document.getElementById('s-va-pre').textContent = fmtVel(snap.preVA);
+      document.getElementById('s-va-post').textContent = fmtVel(snap.postVA);
+      document.getElementById('s-vb-pre').textContent = fmtVel(snap.preVB);
+      document.getElementById('s-vb-post').textContent = fmtVel(snap.postVB);
+      document.getElementById('s-px-pre').textContent = fmt(snap.preEM.pxTot, 2);
+      document.getElementById('s-px-post').textContent = fmt(snap.postEM.pxTot, 2);
+      document.getElementById('s-py-pre').textContent = fmt(-snap.preEM.pyTot, 2);
+      document.getElementById('s-py-post').textContent = fmt(-snap.postEM.pyTot, 2);
+      document.getElementById('s-k-pre').textContent = `${fmt(snap.preEM.kTot, 2)} J`;
+      document.getElementById('s-k-post').textContent = `${fmt(snap.postEM.kTot, 2)} J`;
+      document.getElementById('s-kloss').textContent = `${fmt(snap.kLoss, 2)} J (${fmt(snap.kLossPct, 1)}%)`;
+      document.getElementById('s-impulse').textContent = `J = ${fmt(snap.impulse, 2)} N·s`;
+      document.getElementById('s-angle').textContent =
+        snap.angleDeg !== null ? `${fmt(snap.angleDeg, 1)}°` : '其中一球靜止（正面碰撞）';
+    } else {
+      document.getElementById('l2-snap-tag').textContent = '碰撞後將自動記錄瞬間數值';
+      for (const id of ['s-va-pre', 's-va-post', 's-vb-pre', 's-vb-post', 's-px-pre', 's-px-post', 's-py-pre', 's-py-post', 's-k-pre', 's-k-post', 's-kloss', 's-angle']) {
+        document.getElementById(id).textContent = '—';
+      }
+      document.getElementById('s-impulse').textContent = 'J = —';
+    }
+
+    // Insight Banner
+    const insight = document.getElementById('l2-insight');
+    insight.className = 'insight-banner';
+    const eType = l2.e >= 0.99 ? '完全彈性碰撞' : (l2.e <= 0.01 ? '完全非彈性碰撞' : '部分非彈性碰撞');
+    if (l2.muK > 0.005) {
+      insight.classList.add('warn');
+      insight.innerHTML = `<strong>粗糙軌道 (μ<sub>k</sub> = ${fmt(l2.muK, 2)})：</strong>外力摩擦力持續消耗兩球速度，系統總動量隨時間減少；但觀察表格「碰撞前 / 碰撞後」瞬間，總動量依然幾乎守恆！`;
+    } else if (l2.mode === '2d' && snap && snap.angleDeg !== null) {
+      insight.innerHTML = `<strong>2D ${eType}：</strong>x、y 兩方向動量分別守恆（P<sub>x</sub>=${fmt(snap.postEM.pxTot, 1)}, P<sub>y</sub>=${fmt(-snap.postEM.pyTot, 1)}），撞後兩球速度夾角為 <strong>${fmt(snap.angleDeg, 1)}°</strong>，動能損耗 ${fmt(snap.kLossPct, 1)}%。`;
+    } else if (snap) {
+      insight.innerHTML = `<strong>${eType} (e = ${fmt(l2.e, 2)})：</strong>撞前總動量 ${fmt(snap.preEM.pxTot, 2)} = 撞後 ${fmt(snap.postEM.pxTot, 2)} kg·m/s（嚴格守恆）；動能損耗 <strong>${fmt(snap.kLoss, 2)} J (${fmt(snap.kLossPct, 1)}%)</strong>${l2.e <= 0.01 ? '，轉為熱能與形變能。' : l2.e >= 0.99 ? '，完全無能量損耗！' : '。'}`;
+    } else {
+      insight.innerHTML = `目前設定：<strong>${eType} (e = ${fmt(l2.e, 2)})</strong>、光滑無摩擦軌道。點擊「發射 / 播放」觀察質心等速運動與碰撞前後動量、動能變化。`;
+    }
+  }
+
+  function getLab2Transform(w, h) {
+    const padX = 20;
+    const padY = 20;
+    const scale = Math.min((w - padX * 2) / l2.worldW, (h - padY * 2) / l2.worldH);
+    const ox = (w - l2.worldW * scale) / 2;
+    const oy = (h - l2.worldH * scale) / 2;
+    return { scale, ox, oy };
+  }
+
+  function drawLab2() {
+    const canvas = document.getElementById('canvas-lab2');
+    const { ctx, w, h } = setupHiDPI(canvas);
+    const { scale, ox, oy } = getLab2Transform(w, h);
+
+    const toSX = (wx) => ox + wx * scale;
+    const toSY = (wy) => oy + wy * scale;
+
+    // Background
+    ctx.fillStyle = '#fafcff';
+    ctx.fillRect(0, 0, w, h);
+
+    const arenaX = toSX(0.25);
+    const arenaY = toSY(0.25);
+    const arenaW = (l2.worldW - 0.5) * scale;
+    const arenaH = (l2.worldH - 0.5) * scale;
+
+    // Surface background tint according to friction muK
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(arenaX, arenaY, arenaW, arenaH, 10);
+    if (l2.muK === 0) {
+      ctx.fillStyle = '#f0f9ff';
+    } else if (l2.muK <= 0.18) {
+      ctx.fillStyle = '#fefce8';
+    } else {
+      ctx.fillStyle = '#f1f5f9';
+    }
+    ctx.fill();
+
+    // Clip to arena for texture & grid
+    ctx.clip();
+
+    // 1-meter coordinate grid
+    ctx.strokeStyle = l2.muK === 0 ? 'rgba(14, 165, 233, 0.12)' : 'rgba(100, 116, 139, 0.14)';
+    ctx.lineWidth = 1;
+    for (let gx = 1; gx < l2.worldW; gx++) {
+      ctx.beginPath(); ctx.moveTo(toSX(gx), arenaY); ctx.lineTo(toSX(gx), arenaY + arenaH); ctx.stroke();
+    }
+    for (let gy = 1; gy < l2.worldH; gy++) {
+      ctx.beginPath(); ctx.moveTo(arenaX, toSY(gy)); ctx.lineTo(arenaX + arenaW, toSY(gy)); ctx.stroke();
+    }
+
+    // Roughness texture speckles if muK > 0
+    if (l2.muK > 0) {
+      const density = Math.floor(l2.muK * 650);
+      ctx.fillStyle = l2.muK > 0.2 ? 'rgba(71, 85, 105, 0.22)' : 'rgba(180, 83, 9, 0.16)';
+      for (let i = 0; i < density; i++) {
+        // Deterministic pseudo-random pattern so it never flickers
+        const px = arenaX + ((i * 73.13) % 1) * arenaW;
+        const py = arenaY + ((i * 41.77 + Math.floor(i / 17) * 0.13) % 1) * arenaH;
+        ctx.fillRect(px, py, 2.2, 2.2);
+      }
+    }
+
+    // 1D Rail Track Decoration
+    if (l2.mode === '1d') {
+      const railY = toSY(l2.worldH / 2);
+      ctx.fillStyle = l2.muK === 0 ? 'rgba(186, 230, 253, 0.45)' : 'rgba(226, 232, 240, 0.7)';
+      ctx.fillRect(arenaX, railY + l2.a.r * scale + 2, arenaW, 18);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(arenaX, railY);
+      ctx.lineTo(arenaX + arenaW, railY);
+      ctx.stroke();
+
+      // Ruler numbers along 1D track
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 10.5px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      for (let m = 2; m <= l2.worldW - 2; m += 2) {
+        ctx.fillText(`${m}m`, toSX(m), railY + Math.max(l2.a.r, l2.b.r) * scale + 34);
+      }
+    }
+
+    // 2D Aiming Guide before launch
+    if (l2.mode === '2d' && !l2.collided && l2.a.vx > 0.1 && Math.abs(l2.b.vx) < 0.05 && Math.abs(l2.b.vy) < 0.05) {
+      const dy = l2.a.y - l2.b.y;
+      const sumR = l2.a.r + l2.b.r;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.4)';
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.6;
+      if (Math.abs(dy) < sumR) {
+        const dxImpact = Math.sqrt(sumR * sumR - dy * dy);
+        const ghostX = l2.b.x - dxImpact;
+        const ghostY = l2.a.y;
+        // Aim line from A to ghost impact position
+        ctx.beginPath();
+        ctx.moveTo(toSX(l2.a.x), toSY(l2.a.y));
+        ctx.lineTo(toSX(ghostX), toSY(ghostY));
+        ctx.stroke();
+        // Ghost impact circle
+        ctx.beginPath();
+        ctx.arc(toSX(ghostX), toSY(ghostY), l2.a.r * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+        ctx.stroke();
+        // Predicted collision normal line (連心線)
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(toSX(ghostX), toSY(ghostY));
+        ctx.lineTo(toSX(l2.b.x + (l2.b.x - ghostX) * 1.4), toSY(l2.b.y + (l2.b.y - ghostY) * 1.4));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Trails
+    if (l2.showTrail) {
+      const drawTrail = (pts, color, dashed = false) => {
+        if (pts.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dashed ? 1.5 : 2.2;
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(toSX(p.x), toSY(p.y));
+          else ctx.lineTo(toSX(p.x), toSY(p.y));
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawTrail(l2.trailsA, 'rgba(37, 99, 235, 0.38)');
+      drawTrail(l2.trailsB, 'rgba(225, 29, 72, 0.38)');
+      if (l2.showCM) drawTrail(l2.trailsCM, 'rgba(124, 58, 237, 0.42)', true);
+
+      // Post-collision 2D collision normal & scattering angle label
+      if (l2.mode === '2d' && l2.collided && l2.impactPoint && l2.impactNormal) {
+        const ip = l2.impactPoint;
+        const n = l2.impactNormal;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toSX(ip.x - n.x * 2.2), toSY(ip.y - n.y * 2.2));
+        ctx.lineTo(toSX(ip.x + n.x * 2.2), toSY(ip.y + n.y * 2.2));
+        ctx.stroke();
+        ctx.restore();
+
+        if (l2.snapshot && l2.snapshot.angleDeg !== null) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.roundRect(toSX(ip.x) - 44, toSY(ip.y) - 34, 88, 22, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = COLORS.fapp;
+          ctx.font = '800 12px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`夾角 ${fmt(l2.snapshot.angleDeg, 1)}°`, toSX(ip.x), toSY(ip.y) - 23);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Impact Flash Ring
+    if (l2.impactFlash > 0 && l2.impactPoint) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 158, 11, ${l2.impactFlash})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(
+        toSX(l2.impactPoint.x),
+        toSY(l2.impactPoint.y),
+        (1.1 - l2.impactFlash) * 42 + 8,
+        0,
+        Math.PI * 2
+      );
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Balls A & B (bodies first, then vectors on top so arrows/labels are never occluded by spheres)
+    const arenaBounds = {
+      minX: arenaX + 8,
+      maxX: arenaX + arenaW - 8,
+      minY: arenaY + 14,
+      maxY: arenaY + arenaH - 12
+    };
+
+    const drawBallBody = (ball, label, fillMain, fillLight) => {
+      const sx = toSX(ball.x);
+      const sy = toSY(ball.y);
+      const sr = ball.r * scale;
+
+      // Shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 2, sy + sr * 0.88, sr * 0.85, sr * 0.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sphere shading
+      const grad = ctx.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr);
+      grad.addColorStop(0, fillLight);
+      grad.addColorStop(1, fillMain);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Label inside ball
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.max(11, Math.min(15, sr * 0.5))}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, sx, sy - sr * 0.18);
+      ctx.font = `700 ${Math.max(9.5, Math.min(11.5, sr * 0.38))}px ui-monospace, Menlo, monospace`;
+      ctx.fillText(`${fmt(ball.m, 1)}kg`, sx, sy + sr * 0.32);
+    };
+
+    const drawBallVectors = (ball, labelPrefix, fillMain, velLabelY) => {
+      const sx = toSX(ball.x);
+      const sy = toSY(ball.y);
+      const spd = Math.hypot(ball.vx, ball.vy);
+      if (l2.showVel && spd > 0.05) {
+        const vScale = 12;
+        drawArrow(ctx, sx, sy, sx + ball.vx * vScale, sy + ball.vy * vScale, {
+          color: COLORS.vel,
+          width: 2.6,
+          headLen: 9,
+          label: `${labelPrefix}=${fmt(spd, 1)}`,
+          labelOffset: { x: 0, y: velLabelY },
+          clampBounds: arenaBounds
+        });
+      }
+      if (l2.showMom && spd > 0.05) {
+        const pScale = 3.2;
+        const px = ball.m * ball.vx;
+        const py = ball.m * ball.vy;
+        drawArrow(ctx, sx, sy + 14, sx + px * pScale, sy + 14 + py * pScale, {
+          color: fillMain,
+          width: 2.2,
+          dashed: true,
+          headLen: 8,
+          label: `p=${fmt(ball.m * spd, 1)}`,
+          labelOffset: { x: 0, y: 18 },
+          clampBounds: arenaBounds
+        });
+      }
+    };
+
+    drawBallBody(l2.a, 'A', '#2563eb', '#60a5fa');
+    drawBallBody(l2.b, 'B', '#e11d48', '#fb7185');
+
+    const maxSr1D = Math.max(l2.a.r, l2.b.r) * scale;
+    drawBallVectors(l2.a, 'vA', '#2563eb', l2.mode === '1d' ? -(maxSr1D + 14) : -16);
+    drawBallVectors(l2.b, 'vB', '#e11d48', l2.mode === '1d' ? (maxSr1D + 15) : -16);
+
+    // Center of Mass Marker (in 1D, hover cleanly above balls & vA label with vertical guide line)
+    if (l2.showCM) {
+      const cm = getLab2CM();
+      const cmx = toSX(cm.x);
+      const rawCmy = toSY(cm.y);
+      const maxSr = Math.max(l2.a.r, l2.b.r) * scale;
+      const cmy = l2.mode === '1d' ? rawCmy - maxSr - 42 : rawCmy;
+      ctx.save();
+      if (l2.mode === '1d') {
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cmx, cmy + 7);
+        ctx.lineTo(cmx, rawCmy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = COLORS.cm;
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cmx, cmy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cmx - 6.5, cmy); ctx.lineTo(cmx + 6.5, cmy);
+      ctx.moveTo(cmx, cmy - 6.5); ctx.lineTo(cmx, cmy + 6.5);
+      ctx.stroke();
+      ctx.fillStyle = COLORS.cm;
+      ctx.font = '800 11px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CM', cmx, cmy - 12);
+      ctx.restore();
+    }
+
+    ctx.restore(); // end clip
+
+    // Arena Border (Wall Indicator)
+    ctx.strokeStyle = l2.walls ? '#475569' : '#cbd5e1';
+    ctx.lineWidth = l2.walls ? 3 : 1.5;
+    if (!l2.walls) ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.roundRect(arenaX, arenaY, arenaW, arenaH, 10);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Top-left surface badge inside arena (away from top-right hint pill)
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    const surfText = l2.muK === 0 ? '光滑無摩擦軌道 (μ=0)' : `粗糙表面 (μk=${fmt(l2.muK, 2)})`;
+    ctx.font = '700 11.5px -apple-system, sans-serif';
+    const stw = ctx.measureText(surfText).width;
+    ctx.beginPath();
+    ctx.roundRect(arenaX + 10, arenaY + 10, stw + 14, 22, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = l2.muK === 0 ? '#0284c7' : '#b45309';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(surfText, arenaX + 17, arenaY + 21);
+    ctx.restore();
+  }
+
+  function drawMomentumChart() {
+    const canvas = document.getElementById('chart-l2-momentum');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const em = getLab2EnergyMomentum();
+    const items = l2.mode === '1d'
+      ? [
+          { label: 'p_A', val: em.pxA, color: COLORS.ballA },
+          { label: 'p_B', val: em.pxB, color: COLORS.ballB },
+          { label: '總動量 P', val: em.pxTot, color: COLORS.cm }
+        ]
+      : [
+          { label: 'p_Ax', val: em.pxA, color: COLORS.ballA },
+          { label: 'p_Bx', val: em.pxB, color: COLORS.ballB },
+          { label: '總 P_x', val: em.pxTot, color: COLORS.cm },
+          { label: 'p_Ay', val: -em.pyA, color: '#60a5fa' },
+          { label: 'p_By', val: -em.pyB, color: '#fb7185' },
+          { label: '總 P_y', val: -em.pyTot, color: '#a78bfa' }
+        ];
+
+    const pad = { l: 40, r: 14, t: 30, b: 30 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const maxAbs = Math.max(
+      10,
+      ...items.map(i => Math.abs(i.val)),
+      l2.snapshot ? Math.abs(l2.snapshot.preEM.pxTot) : 0
+    ) * 1.28;
+
+    const y0 = pad.t + ph / 2;
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, y0);
+    ctx.lineTo(w - pad.r, y0);
+    ctx.stroke();
+
+    // Pre-collision total Px reference line + non-overlapping header badge
+    if (l2.snapshot) {
+      const refY = y0 - (l2.snapshot.preEM.pxTot / maxAbs) * (ph / 2);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(124, 58, 237, 0.45)';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, refY);
+      ctx.lineTo(w - pad.r, refY);
+      ctx.stroke();
+      ctx.fillStyle = COLORS.cm;
+      ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`虛線 = 撞前總 Px (${fmt(l2.snapshot.preEM.pxTot, 1)})`, w - pad.r, 14);
+      ctx.restore();
+    }
+
+    const slotW = pw / items.length;
+    const barW = Math.min(36, slotW * 0.56);
+
+    items.forEach((it, idx) => {
+      const bx = pad.l + idx * slotW + (slotW - barW) / 2;
+      const bh = (it.val / maxAbs) * (ph / 2);
+      const by = bh >= 0 ? y0 - bh : y0;
+
+      ctx.fillStyle = it.color;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, barW, Math.max(2, Math.abs(bh)), 4);
+      ctx.fill();
+
+      // Value text
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(it.val, 1), bx + barW / 2, bh >= 0 ? by - 6 : by + Math.abs(bh) + 12);
+
+      // X label
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 11px -apple-system, sans-serif';
+      ctx.fillText(it.label, bx + barW / 2, h - 10);
+    });
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`+${fmt(maxAbs, 0)}`, pad.l - 5, pad.t + 6);
+    ctx.fillText('0', pad.l - 5, y0 + 3);
+    ctx.fillText(`-${fmt(maxAbs, 0)}`, pad.l - 5, pad.t + ph);
+  }
+
+  function drawEnergyChart() {
+    const canvas = document.getElementById('chart-l2-energy');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const em = getLab2EnergyMomentum();
+    const kInit = 0.5 * l2.init.mA * l2.init.vA * l2.init.vA + 0.5 * l2.init.mB * l2.init.vB * l2.init.vB;
+    const kPre = l2.snapshot ? l2.snapshot.preEM.kTot : kInit;
+    const kLoss = Math.max(0, kInit - em.kTot);
+
+    const bars = [
+      { label: 'K_A', val: em.kA, color: COLORS.ballA },
+      { label: 'K_B', val: em.kB, color: COLORS.ballB },
+      { label: '即時總動能', val: em.kTot, color: COLORS.normal },
+      { label: '累計熱耗損', val: kLoss, color: COLORS.friction }
+    ];
+
+    const pad = { l: 42, r: 14, t: 30, b: 30 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const maxK = Math.max(10, kInit, kPre, em.kTot) * 1.24;
+
+    // Baseline
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    // Initial total K reference line + non-overlapping header badge
+    const yRef = pad.t + ph - (kInit / maxK) * ph;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(5, 150, 105, 0.45)';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yRef);
+    ctx.lineTo(w - pad.r, yRef);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.normal;
+    ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`虛線 = 初始 K₀ (${fmt(kInit, 1)} J)`, w - pad.r, 14);
+    ctx.restore();
+
+    const slotW = pw / bars.length;
+    const barW = Math.min(40, slotW * 0.56);
+
+    bars.forEach((b, idx) => {
+      const bx = pad.l + idx * slotW + (slotW - barW) / 2;
+      const bh = (b.val / maxK) * ph;
+      const by = pad.t + ph - bh;
+
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, barW, Math.max(2, bh), [5, 5, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${fmt(b.val, 1)}J`, bx + barW / 2, Math.max(pad.t + 10, by - 6));
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 10.5px -apple-system, sans-serif';
+      ctx.fillText(b.label, bx + barW / 2, h - 10);
+    });
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${fmt(maxK, 0)}`, pad.l - 5, pad.t + 6);
+    ctx.fillText('0', pad.l - 5, pad.t + ph);
+  }
+
+  // ==================== INTERACTIVE CANVAS POINTER DRAGGING ====================
+  // Lab 1: Drag blue applied force arrow tip
+  const c1 = document.getElementById('canvas-lab1');
+  function getCanvasPos(canvas, ev) {
+    const r = canvas.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+
+  c1.addEventListener('pointerdown', (ev) => {
+    const p = getCanvasPos(c1, ev);
+    const dist = Math.hypot(p.x - l1.forceTipScreen.x, p.y - l1.forceTipScreen.y);
+    if (dist < 28) {
+      l1.draggingForce = true;
+      l1.autoRamp = false;
+      document.getElementById('l1-btn-ramp').classList.remove('active');
+      document.getElementById('l1-btn-ramp').textContent = '自動緩慢增力示範';
+      c1.setPointerCapture(ev.pointerId);
+    }
+  });
+
+  c1.addEventListener('pointermove', (ev) => {
+    const p = getCanvasPos(c1, ev);
+    if (!l1.draggingForce) {
+      const dist = Math.hypot(p.x - l1.forceTipScreen.x, p.y - l1.forceTipScreen.y);
+      c1.style.cursor = dist < 24 ? 'grab' : 'default';
+      return;
+    }
+    c1.style.cursor = 'grabbing';
+    // Vector from block center to pointer in screen space
+    const sdx = p.x - l1.blockScreenCenter.x;
+    const sdy = p.y - l1.blockScreenCenter.y;
+    // Rotate into incline-aligned frame (+theta)
+    const theta = l1.thetaDeg * Math.PI / 180;
+    const lx = sdx * Math.cos(theta) - sdy * Math.sin(theta);
+    const ly = sdx * Math.sin(theta) + sdy * Math.cos(theta); // screen down = -fPerp
+
+    const magN = Math.max(0, Math.min(120, Math.hypot(lx, ly) / l1.forceScale));
+    let phiRad = Math.atan2(-ly, Math.max(2, lx));
+    let phiDeg = Math.round(phiRad * 180 / Math.PI);
+    phiDeg = Math.max(-60, Math.min(60, phiDeg));
+
+    l1.fApp = Math.round(magN * 2) / 2;
+    l1.phiDeg = phiDeg;
+    document.getElementById('l1-fapp').value = l1.fApp;
+    document.getElementById('l1-val-fapp').textContent = `${fmt(l1.fApp, 1)} N`;
+    document.getElementById('l1-phi').value = l1.phiDeg;
+    document.getElementById('l1-val-phi').textContent = `${l1.phiDeg > 0 ? '+' : ''}${l1.phiDeg}°`;
+    updateLab1UI();
+  });
+
+  c1.addEventListener('pointerup', () => { l1.draggingForce = false; c1.style.cursor = 'default'; });
+  c1.addEventListener('pointercancel', () => { l1.draggingForce = false; c1.style.cursor = 'default'; });
+
+  // Lab 2: Drag Ball A vertical offset in 2D mode before launch
+  const c2 = document.getElementById('canvas-lab2');
+  c2.addEventListener('pointerdown', (ev) => {
+    if (l2.mode !== '2d' || l2.running) return;
+    const p = getCanvasPos(c2, ev);
+    const { scale, ox, oy } = getLab2Transform(c2.getBoundingClientRect().width, c2.getBoundingClientRect().height);
+    const ax = ox + l2.a.x * scale;
+    const ay = oy + l2.a.y * scale;
+    if (Math.hypot(p.x - ax, p.y - ay) < l2.a.r * scale + 18) {
+      l2.draggingOffset = true;
+      c2.setPointerCapture(ev.pointerId);
+    }
+  });
+
+  c2.addEventListener('pointermove', (ev) => {
+    if (l2.mode !== '2d' || l2.running) {
+      c2.style.cursor = 'default';
+      return;
+    }
+    const r = c2.getBoundingClientRect();
+    const p = getCanvasPos(c2, ev);
+    const { scale, ox, oy } = getLab2Transform(r.width, r.height);
+    if (!l2.draggingOffset) {
+      const ax = ox + l2.a.x * scale;
+      const ay = oy + l2.a.y * scale;
+      c2.style.cursor = Math.hypot(p.x - ax, p.y - ay) < l2.a.r * scale + 14 ? 'ns-resize' : 'default';
+      return;
+    }
+    const worldY = (p.y - oy) / scale;
+    const sumR = l2.a.r + l2.b.r;
+    const ratio = Math.max(-0.92, Math.min(0.92, (l2.worldH / 2 - worldY) / sumR));
+    l2.init.offsetRatio = Math.round(ratio * 50) / 50;
+    document.getElementById('l2-offset').value = l2.init.offsetRatio;
+    document.getElementById('l2-val-offset').textContent = `${fmt(l2.init.offsetRatio, 2)} R_sum`;
+    resetLab2();
+  });
+
+  c2.addEventListener('pointerup', () => { l2.draggingOffset = false; c2.style.cursor = 'default'; });
+  c2.addEventListener('pointercancel', () => { l2.draggingOffset = false; c2.style.cursor = 'default'; });
+
+  // ==================== LAB 3: STACKED TWO-BLOCK FRICTION ====================
+  const l3 = {
+    pullTarget: 'B', // 'A' | 'B'
+    fApp: 18.0,
+    mA: 2.0,
+    mB: 4.0,
+    muS1: 0.50,
+    muK1: 0.40,
+    muS2: 0.00,
+    muK2: 0.00,
+    xA: 0.0,
+    xB: 0.0,
+    vA: 0.0,
+    vB: 0.0,
+    aA: 0.0,
+    aB: 0.0,
+    t: 0.0,
+    running: true,
+    speed: 1.0,
+    autoRamp: false,
+    fellOff: false,
+    explodeFBD: false,
+    explodeProgress: 0, // smooth animation 0..1
+    showFric: true,
+    showVert: false,
+    showNet: true,
+    showVel: true,
+    // Derived forces
+    n1: 0,
+    n2: 0,
+    fS1Max: 0,
+    fK1: 0,
+    fS2Max: 0,
+    fK2: 0,
+    f1OnA: 0, // friction by B on A (+x = right)
+    f2OnB: 0, // friction by ground on B (+x = right)
+    fNetA: 0,
+    fNetB: 0,
+    state: 'together', // 'both-rest' | 'together' | 'sliding' | 'a-slides-b-rest' | 'fell'
+    fStart: 0,
+    fCrit: 0,
+    bNeverMoves: false,
+    vtHistory: [{ t: 0, vA: 0, vB: 0 }]
+  };
+
+  function getLab3Thresholds() {
+    const n1 = l3.mA * GRAVITY;
+    const n2 = (l3.mA + l3.mB) * GRAVITY;
+    const fs1 = l3.muS1 * n1;
+    const fk1 = l3.muK1 * n1;
+    const fs2 = l3.muS2 * n2;
+    const fk2 = l3.muK2 * n2;
+
+    if (l3.pullTarget === 'B') {
+      const fStart = fs2;
+      const aMax = l3.mA > 0 ? fs1 / l3.mA : 0;
+      const fCritRaw = (l3.mA + l3.mB) * aMax + fk2;
+      const fCrit = Math.max(fStart, fCritRaw);
+      return { n1, n2, fs1, fk1, fs2, fk2, fStart, fCrit, bNeverMoves: false };
+    } else {
+      // Pulling A
+      if (fs1 <= fs2 + 1e-6) {
+        // Ground holds B even at max AB static friction -> B never moves; A slips at fs1
+        return { n1, n2, fs1, fk1, fs2, fk2, fStart: fs1, fCrit: fs1, bNeverMoves: true };
+      } else {
+        const fStart = fs2;
+        const aMax = (fs1 - fk2) / l3.mB;
+        const fCritRaw = (l3.mA + l3.mB) * aMax + fk2;
+        const fCrit = Math.max(fStart, fCritRaw);
+        return { n1, n2, fs1, fk1, fs2, fk2, fStart, fCrit, bNeverMoves: false };
+      }
+    }
+  }
+
+  // Theoretical steady-state accelerations (aA, aB) as a function of F starting from rest (for a-F chart)
+  function evalLab3TheoreticalAcc(F) {
+    const th = getLab3Thresholds();
+    const { fs1, fk1, fs2, fk2, fStart, fCrit, bNeverMoves } = th;
+    if (l3.pullTarget === 'B') {
+      if (F <= fStart + 1e-6) return { aA: 0, aB: 0, sliding: false };
+      if (F <= fCrit + 1e-6) {
+        const a = Math.max(0, (F - fk2) / (l3.mA + l3.mB));
+        return { aA: a, aB: a, sliding: false };
+      }
+      const aA = fk1 / l3.mA;
+      const aB = Math.max(0, (F - fk1 - fk2) / l3.mB);
+      return { aA, aB, sliding: true };
+    } else {
+      if (bNeverMoves) {
+        if (F <= fs1 + 1e-6) return { aA: 0, aB: 0, sliding: false };
+        return { aA: Math.max(0, (F - fk1) / l3.mA), aB: 0, sliding: true };
+      }
+      if (F <= fStart + 1e-6) return { aA: 0, aB: 0, sliding: false };
+      if (F <= fCrit + 1e-6) {
+        const a = Math.max(0, (F - fk2) / (l3.mA + l3.mB));
+        return { aA: a, aB: a, sliding: false };
+      }
+      const aA = Math.max(0, (F - fk1) / l3.mA);
+      const aB = fk1 > fk2 ? (fk1 - fk2) / l3.mB : 0;
+      return { aA, aB, sliding: true };
+    }
+  }
+
+  function computeLab3Forces() {
+    const th = getLab3Thresholds();
+    l3.n1 = th.n1;
+    l3.n2 = th.n2;
+    l3.fS1Max = th.fs1;
+    l3.fK1 = th.fk1;
+    l3.fS2Max = th.fs2;
+    l3.fK2 = th.fk2;
+    l3.fStart = th.fStart;
+    l3.fCrit = th.fCrit;
+    l3.bNeverMoves = th.bNeverMoves;
+
+    const FA = l3.pullTarget === 'A' ? l3.fApp : 0;
+    const FB = l3.pullTarget === 'B' ? l3.fApp : 0;
+    const EPS = 0.008;
+
+    const aRest = Math.abs(l3.vA) < EPS;
+    const bRest = Math.abs(l3.vB) < EPS;
+    const sameV = Math.abs(l3.vA - l3.vB) < EPS;
+
+    if (l3.fellOff) {
+      l3.aA = 0; l3.aB = 0; l3.f1OnA = 0; l3.f2OnB = 0; l3.fNetA = 0; l3.fNetB = 0;
+      l3.state = 'fell';
+      return;
+    }
+
+    // Case 1: Both at rest on ground
+    if (aRest && bRest) {
+      // 1a. Can both stay completely at rest?
+      const reqF1Rest = -FA;
+      const reqF2Rest = -(FA + FB);
+      if (Math.abs(reqF1Rest) <= th.fs1 + 1e-6 && Math.abs(reqF2Rest) <= th.fs2 + 1e-6) {
+        l3.f1OnA = reqF1Rest;
+        l3.f2OnB = reqF2Rest;
+        l3.aA = 0; l3.aB = 0;
+        l3.fNetA = 0; l3.fNetB = 0;
+        l3.vA = 0; l3.vB = 0;
+        l3.state = 'both-rest';
+        return;
+      }
+
+      // 1b. Pulling A when B stays held by ground (fs1 <= fs2 and FA > fs1)
+      if (l3.pullTarget === 'A' && th.bNeverMoves && FA > th.fs1 + 1e-6) {
+        l3.f1OnA = -th.fk1;
+        l3.f2OnB = -th.fk1; // ground balances +fk1 from A
+        l3.fNetA = FA + l3.f1OnA;
+        l3.fNetB = 0;
+        l3.aA = l3.fNetA / l3.mA;
+        l3.aB = 0;
+        l3.state = 'a-slides-b-rest';
+        return;
+      }
+
+      // 1c. System breaks ground static friction (FA + FB > fs2)
+      const f2 = -th.fk2;
+      const aCom = (FA + FB + f2) / (l3.mA + l3.mB);
+      const reqF1 = l3.mA * aCom - FA;
+      if (Math.abs(reqF1) <= th.fs1 + 1e-6) {
+        l3.f1OnA = reqF1;
+        l3.f2OnB = f2;
+        l3.aA = aCom;
+        l3.aB = aCom;
+        l3.fNetA = FA + l3.f1OnA;
+        l3.fNetB = FB - l3.f1OnA + l3.f2OnB;
+        l3.state = 'together';
+        return;
+      } else {
+        // Both break simultaneously -> immediate relative sliding
+        l3.f1OnA = Math.sign(reqF1) * th.fk1;
+        l3.fNetA = FA + l3.f1OnA;
+        l3.aA = l3.fNetA / l3.mA;
+        const driveB = FB - l3.f1OnA;
+        if (Math.abs(driveB) <= th.fs2 + 1e-6 && l3.pullTarget === 'A' && th.fk1 <= th.fk2 + 1e-6) {
+          l3.f2OnB = -driveB;
+          l3.fNetB = 0;
+          l3.aB = 0;
+          l3.state = 'a-slides-b-rest';
+        } else {
+          l3.f2OnB = -Math.sign(driveB || 1) * th.fk2;
+          l3.fNetB = driveB + l3.f2OnB;
+          l3.aB = l3.fNetB / l3.mB;
+          l3.state = 'sliding';
+        }
+        return;
+      }
+    }
+
+    // Case 2: Moving together (vA ≈ vB, nonzero)
+    if (sameV && !bRest) {
+      const f2 = -Math.sign(l3.vB) * th.fk2;
+      const aCom = (FA + FB + f2) / (l3.mA + l3.mB);
+      const reqF1 = l3.mA * aCom - FA;
+      if (Math.abs(reqF1) <= th.fs1 + 1e-6) {
+        l3.f1OnA = reqF1;
+        l3.f2OnB = f2;
+        l3.aA = aCom;
+        l3.aB = aCom;
+        l3.fNetA = FA + l3.f1OnA;
+        l3.fNetB = FB - l3.f1OnA + l3.f2OnB;
+        l3.state = 'together';
+        return;
+      } else {
+        l3.f1OnA = Math.sign(reqF1) * th.fk1;
+        l3.f2OnB = f2;
+        l3.fNetA = FA + l3.f1OnA;
+        l3.fNetB = FB - l3.f1OnA + l3.f2OnB;
+        l3.aA = l3.fNetA / l3.mA;
+        l3.aB = l3.fNetB / l3.mB;
+        l3.state = 'sliding';
+        return;
+      }
+    }
+
+    // Case 3: Already sliding relative to each other (vA ≠ vB)
+    const relV = l3.vA - l3.vB;
+    l3.f1OnA = -Math.sign(relV) * th.fk1;
+    l3.fNetA = FA + l3.f1OnA;
+    l3.aA = l3.fNetA / l3.mA;
+
+    const driveB = FB - l3.f1OnA;
+    if (bRest) {
+      if (Math.abs(driveB) <= th.fs2 + 1e-6) {
+        l3.f2OnB = -driveB;
+        l3.fNetB = 0;
+        l3.aB = 0;
+        l3.vB = 0;
+        l3.state = 'a-slides-b-rest';
+        return;
+      } else {
+        l3.f2OnB = -Math.sign(driveB) * th.fk2;
+        l3.fNetB = driveB + l3.f2OnB;
+        l3.aB = l3.fNetB / l3.mB;
+        l3.state = 'sliding';
+        return;
+      }
+    } else {
+      l3.f2OnB = -Math.sign(l3.vB) * th.fk2;
+      l3.fNetB = driveB + l3.f2OnB;
+      l3.aB = l3.fNetB / l3.mB;
+      l3.state = 'sliding';
+    }
+  }
+
+  function stepLab3(dt) {
+    if (l3.fellOff) return;
+    const subSteps = 12;
+    const h = dt / subSteps;
+    const maxRelDisp = 1.65; // meters before A reaches edge of B plank
+
+    for (let i = 0; i < subSteps; i++) {
+      if (l3.autoRamp) {
+        const rampRate = 6.0;
+        l3.fApp = Math.min(100, l3.fApp + rampRate * h);
+        if (l3.fApp >= Math.min(95, Math.max(45, l3.fCrit * 1.45))) {
+          l3.autoRamp = false;
+          document.getElementById('l3-btn-ramp').classList.remove('active');
+          document.getElementById('l3-btn-ramp').textContent = '自動緩慢增力示範';
+        }
+      }
+
+      computeLab3Forces();
+      const prevRel = l3.vA - l3.vB;
+      const prevVB = l3.vB;
+
+      let nextVA = l3.vA + l3.aA * h;
+      let nextVB = l3.vB + l3.aB * h;
+
+      // Ground zero-crossing lock for B
+      if (prevVB !== 0 && Math.sign(prevVB) !== Math.sign(nextVB)) {
+        const FB = l3.pullTarget === 'B' ? l3.fApp : 0;
+        if (Math.abs(FB - l3.f1OnA) <= l3.fS2Max + 1e-6) {
+          nextVB = 0;
+        }
+      }
+
+      // Relative velocity zero-crossing static lock between A and B
+      const nextRel = nextVA - nextVB;
+      if (prevRel !== 0 && Math.sign(prevRel) !== Math.sign(nextRel)) {
+        const vMix = (l3.mA * nextVA + l3.mB * nextVB) / (l3.mA + l3.mB);
+        nextVA = vMix;
+        nextVB = vMix;
+      }
+
+      l3.vA = Math.max(-35, Math.min(35, nextVA));
+      l3.vB = Math.max(-35, Math.min(35, nextVB));
+      l3.xA += l3.vA * h;
+      l3.xB += l3.vB * h;
+      l3.t += h;
+
+      // Stop cleanly if A slides to the edge of B
+      if (Math.abs(l3.xA - l3.xB) >= maxRelDisp) {
+        l3.xA = l3.xB + Math.sign(l3.xA - l3.xB) * maxRelDisp;
+        l3.fellOff = true;
+        l3.running = false;
+        l3.autoRamp = false;
+        document.getElementById('l3-btn-play').textContent = '播放';
+        document.getElementById('l3-btn-ramp').classList.remove('active');
+        document.getElementById('l3-btn-ramp').textContent = '自動緩慢增力示範';
+        break;
+      }
+    }
+
+    computeLab3Forces();
+
+    const last = l3.vtHistory[l3.vtHistory.length - 1];
+    if (!last || l3.t - last.t >= 0.03) {
+      l3.vtHistory.push({ t: l3.t, vA: l3.vA, vB: l3.vB });
+      if (l3.vtHistory.length > 500) l3.vtHistory.shift();
+    }
+
+    if (l3.autoRamp) {
+      document.getElementById('l3-f').value = l3.fApp;
+      document.getElementById('l3-val-f').textContent = `${fmt(l3.fApp, 1)} N`;
+    }
+  }
+
+  function resetLab3() {
+    l3.xA = 0; l3.xB = 0;
+    l3.vA = 0; l3.vB = 0;
+    l3.t = 0;
+    l3.fellOff = false;
+    l3.vtHistory = [{ t: 0, vA: 0, vB: 0 }];
+    computeLab3Forces();
+    updateLab3UI();
+  }
+
+  function updateLab3UI() {
+    computeLab3Forces();
+    document.getElementById('l3-time').textContent = fmt(l3.t, 2);
+    document.getElementById('l3-dx').textContent = fmt(l3.xA - l3.xB, 2);
+    document.getElementById('l3-vab').textContent = `${fmt(l3.vA, 1)}/${fmt(l3.vB, 1)}`;
+
+    const badge = document.getElementById('l3-status-badge');
+    badge.className = 'status-pill';
+    if (l3.state === 'fell') {
+      badge.classList.add('status-air');
+      badge.textContent = 'A 已滑至邊緣（請重設）';
+    } else if (l3.state === 'both-rest') {
+      badge.classList.add('status-rest');
+      badge.textContent = '兩塊靜止（靜摩擦平衡）';
+    } else if (l3.state === 'together') {
+      badge.classList.add('status-moving');
+      badge.textContent = '共同加速（AB 靜摩擦）';
+    } else if (l3.state === 'a-slides-b-rest') {
+      badge.classList.add('status-critical');
+      badge.textContent = 'A 單獨滑動・B 靜止';
+    } else {
+      badge.classList.add('status-critical');
+      badge.textContent = '相對滑動（AB 動摩擦）';
+    }
+
+    document.getElementById('l3-m-aa').textContent = `${fmt(l3.aA, 2)} m/s²`;
+    document.getElementById('l3-m-ab').textContent = `${fmt(l3.aB, 2)} m/s²`;
+    document.getElementById('l3-m-fa').textContent = `Fnet,A = ${fmt(l3.fNetA, 1)} N`;
+    document.getElementById('l3-m-fb').textContent = `Fnet,B = ${fmt(l3.fNetB, 1)} N`;
+
+    const abSliding = l3.state === 'sliding' || l3.state === 'a-slides-b-rest';
+    document.getElementById('l3-m-f1').textContent = `${l3.f1OnA > 0 ? '+' : ''}${fmt(l3.f1OnA, 1)} N`;
+    document.getElementById('l3-m-f1type').textContent = l3.muS1 === 0 ? '光滑' : (abSliding ? '動摩擦 f_k1' : '靜摩擦 f_s1');
+    document.getElementById('l3-m-f1max').innerHTML = `f<sub>s1,max</sub>=${fmt(l3.fS1Max, 1)} · f<sub>k1</sub>=${fmt(l3.fK1, 1)}`;
+
+    document.getElementById('l3-m-f2').textContent = `${fmt(l3.f2OnB, 1)} N`;
+    document.getElementById('l3-m-f2type').textContent = l3.muS2 === 0 ? '光滑無摩擦' : (Math.abs(l3.vB) > 0.008 ? '動摩擦 f_k2' : '靜摩擦 f_s2');
+    document.getElementById('l3-m-f2max').innerHTML = `f<sub>s2,max</sub>=${fmt(l3.fS2Max, 1)} · f<sub>k2</sub>=${fmt(l3.fK2, 1)}`;
+
+    document.getElementById('l3-m-fstart').textContent = `${fmt(l3.fStart, 1)} N`;
+    document.getElementById('l3-m-fcrit').textContent = `${fmt(l3.fCrit, 1)} N`;
+
+    const insight = document.getElementById('l3-insight');
+    insight.className = 'insight-banner';
+    if (l3.state === 'fell') {
+      insight.classList.add('warn');
+      insight.innerHTML = `上木塊 A 已相對滑動至下木塊 B 的邊緣！點擊「重設位置」即可再次比較不同拉力或切換拉 A / 拉 B。`;
+    } else if (l3.state === 'both-rest') {
+      insight.innerHTML = `<strong>靜止階段：</strong>外力 F = ${fmt(l3.fApp, 1)} N 尚未超過啟動拉力 F<sub>啟</sub> = ${fmt(l3.fStart, 1)} N，地面靜摩擦力完全抵銷外力。`;
+    } else if (l3.state === 'together') {
+      if (l3.pullTarget === 'B') {
+        insight.innerHTML = `<strong>共同加速 (a = ${fmt(l3.aA, 2)} m/s²)：</strong>拉下塊 B 時，上塊 A 並未直接受拉力，而是靠 B 給 A <strong>向前的靜摩擦力 f<sub>B→A</sub> = +${fmt(l3.f1OnA, 1)} N</strong> 作為動力向前加速！再增加拉力超過 <strong>${fmt(l3.fCrit, 1)} N</strong> 就會打滑。`;
+      } else {
+        insight.innerHTML = `<strong>共同加速 (a = ${fmt(l3.aA, 2)} m/s²)：</strong>拉上塊 A 時，下塊 B 靠 A 給 B <strong>向前的靜摩擦力 f<sub>A→B</sub> = +${fmt(-l3.f1OnA, 1)} N</strong> 一起加速！對比拉 B，此時臨界拉力為 <strong>${fmt(l3.fCrit, 1)} N</strong>。`;
+      }
+    } else if (l3.state === 'a-slides-b-rest') {
+      insight.classList.add('warn');
+      insight.innerHTML = `<strong>A 單獨滑動、B 靜止！</strong>因地面最大靜摩擦力 f<sub>s2,max</sub> (${fmt(l3.fS2Max, 1)} N) ≥ AB 間最大摩擦力 f<sub>s1,max</sub> (${fmt(l3.fS1Max, 1)} N)，A 無法拉動 B，超過 ${fmt(l3.fS1Max, 1)} N 後 A 直接在靜止的 B 上滑出！`;
+    } else {
+      insight.classList.add('warn');
+      insight.innerHTML = `<strong>已發生相對滑動！</strong>拉力超過 F<sub>臨界</sub> = ${fmt(l3.fCrit, 1)} N，AB 介面轉為動摩擦 f<sub>k1</sub> = ${fmt(l3.fK1, 1)} N；兩木塊加速度分岔為 <strong>a<sub>A</sub> = ${fmt(l3.aA, 2)}</strong>、<strong>a<sub>B</sub> = ${fmt(l3.aB, 2)} m/s²</strong>！`;
+    }
+  }
+
+  function drawLab3() {
+    const canvas = document.getElementById('canvas-lab3');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    // Smoothly animate exploded FBD gap
+    const targetExp = l3.explodeFBD ? 1 : 0;
+    l3.explodeProgress += (targetExp - l3.explodeProgress) * 0.22;
+    if (Math.abs(targetExp - l3.explodeProgress) < 0.01) l3.explodeProgress = targetExp;
+
+    // Background & grid
+    ctx.fillStyle = '#fafcff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#eef2f7';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+    const groundY = h * 0.67;
+    const pxPerMeter = 46;
+    const camX = l3.xB;
+    const centerX = w * 0.47;
+
+    // Ground surface fill (smooth glassy vs rough wood/asphalt)
+    const gndH = 34;
+    if (l3.muS2 === 0) {
+      const grad = ctx.createLinearGradient(0, groundY, 0, groundY + gndH);
+      grad.addColorStop(0, '#bae6fd');
+      grad.addColorStop(0.35, '#e0f2fe');
+      grad.addColorStop(1, '#7dd3fc');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, groundY, w, gndH);
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(w, groundY); ctx.stroke();
+    } else {
+      const grad = ctx.createLinearGradient(0, groundY, 0, groundY + gndH);
+      grad.addColorStop(0, l3.muS2 > 0.35 ? '#94a3b8' : '#fde68a');
+      grad.addColorStop(1, l3.muS2 > 0.35 ? '#475569' : '#d97706');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, groundY, w, gndH);
+      // Roughness teeth on ground
+      const toothStep = l3.muS2 > 0.35 ? 9 : 14;
+      const toothAmp = Math.min(5, l3.muS2 * 7);
+      const scrollT = ((camX * pxPerMeter) % toothStep + toothStep) % toothStep;
+      ctx.strokeStyle = l3.muS2 > 0.35 ? '#334155' : '#92400e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let tx = -scrollT; tx < w + toothStep; tx += toothStep) {
+        ctx.moveTo(tx, groundY);
+        ctx.lineTo(tx + toothStep * 0.5, groundY - toothAmp);
+        ctx.lineTo(tx + toothStep, groundY);
+      }
+      ctx.stroke();
+    }
+
+    // Scrolling meter ruler on ground
+    const centerM = Math.round(camX);
+    const spanM = Math.ceil(w / pxPerMeter) + 2;
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.lineWidth = 1.1;
+    ctx.font = '600 10.5px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    for (let m = centerM - spanM; m <= centerM + spanM; m++) {
+      const mx = centerX + (m - camX) * pxPerMeter;
+      if (mx < -20 || mx > w + 20) continue;
+      const major = m % 2 === 0;
+      ctx.beginPath();
+      ctx.moveTo(mx, groundY);
+      ctx.lineTo(mx, groundY + (major ? 10 : 5));
+      ctx.stroke();
+      if (major) ctx.fillText(`${m}m`, mx, groundY + 24);
+    }
+
+    // Block dimensions
+    const bW = 240;
+    const bH = 54;
+    const aW = 104;
+    const aH = 44;
+
+    const bLeft = centerX - bW / 2;
+    const bTop = groundY - bH;
+    const bCx = centerX;
+    const bCy = bTop + bH / 2;
+
+    const relPx = (l3.xA - l3.xB) * pxPerMeter;
+    const sepGap = l3.explodeProgress * 84;
+    const aCx = centerX + relPx;
+    const aLeft = aCx - aW / 2;
+    const aTop = bTop - aH - sepGap;
+    const aCy = aTop + aH / 2;
+
+    // Exploded FBD dashed alignment guides between A and B
+    if (sepGap > 4) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(aLeft + 6, aTop + aH);
+      ctx.lineTo(aLeft + 6, bTop);
+      ctx.moveTo(aLeft + aW - 6, aTop + aH);
+      ctx.lineTo(aLeft + aW - 6, bTop);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 10.5px -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('隔離體展開（作用/反作用力對）', aLeft - 12, bTop - sepGap / 2 + 4);
+      ctx.restore();
+    }
+
+    // Draw Lower Block B
+    const bGrad = ctx.createLinearGradient(bLeft, bTop, bLeft, bTop + bH);
+    bGrad.addColorStop(0, '#fff1f2');
+    bGrad.addColorStop(1, '#fecdd3');
+    ctx.fillStyle = bGrad;
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(bLeft, bTop, bW, bH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Roughness teeth along top surface of B (AB interface)
+    if (l3.muS1 > 0) {
+      const step1 = l3.muS1 > 0.55 ? 8 : 12;
+      const amp1 = Math.min(4.2, l3.muS1 * 5);
+      ctx.strokeStyle = '#be123c';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let tx = bLeft + 8; tx < bLeft + bW - 12; tx += step1) {
+        ctx.moveTo(tx, bTop);
+        ctx.lineTo(tx + step1 * 0.5, bTop - amp1);
+        ctx.lineTo(tx + step1, bTop);
+      }
+      ctx.stroke();
+    }
+
+    // Label inside B (centered cleanly, unobstructed by arrows)
+    ctx.fillStyle = '#9f1239';
+    ctx.font = '800 13.5px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`木塊 B (${fmt(l3.mB, 1)} kg)`, bCx, bCy + 4);
+
+    // Draw Upper Block A
+    const aGrad = ctx.createLinearGradient(aLeft, aTop, aLeft, aTop + aH);
+    aGrad.addColorStop(0, '#eff6ff');
+    aGrad.addColorStop(1, '#bfdbfe');
+    ctx.fillStyle = aGrad;
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(aLeft, aTop, aW, aH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#1e40af';
+    ctx.font = '800 13px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`A (${fmt(l3.mA, 1)}kg)`, aCx, aCy - 2);
+
+    // Force Vector Scaling
+    const maxF = Math.max(30, l3.fApp, l3.n2 * 0.8);
+    const fScale = Math.min(2.5, 112 / maxF);
+    const bounds = { minX: 10, maxX: w - 10, minY: 20, maxY: h - 10 };
+
+    // 1. Applied External Pull F (always visible!)
+    if (l3.fApp > 0.1) {
+      const fLen = Math.max(26, Math.min(145, l3.fApp * fScale));
+      if (l3.pullTarget === 'A') {
+        drawArrow(ctx, aLeft + aW, aCy, aLeft + aW + fLen, aCy, {
+          color: COLORS.fapp,
+          width: 3.4,
+          headLen: 11,
+          label: `拉力 F=${fmt(l3.fApp, 1)}N`,
+          labelOffset: { x: 48, y: 0 },
+          clampBounds: bounds
+        });
+      } else {
+        drawArrow(ctx, bLeft + bW, bCy, bLeft + bW + fLen, bCy, {
+          color: COLORS.fapp,
+          width: 3.4,
+          headLen: 11,
+          label: `拉力 F=${fmt(l3.fApp, 1)}N`,
+          labelOffset: { x: 48, y: 0 },
+          clampBounds: bounds
+        });
+      }
+    }
+
+    // 2. Vertical Forces (started from outer edges so shafts never bisect block labels!)
+    if (l3.showVert) {
+      const vScale = Math.min(1.1, 48 / Math.max(20, l3.n2));
+      const wALen = Math.max(22, l3.n1 * vScale);
+      const wBLen = Math.max(24, l3.mB * GRAVITY * vScale);
+      const n2Len = Math.max(28, l3.n2 * vScale);
+
+      // On A: N1 upward from top-left edge, mAg downward from bottom-left edge
+      drawArrow(ctx, aLeft + 14, aTop, aLeft + 14, aTop - wALen, {
+        color: COLORS.normal, width: 2.2, headLen: 8,
+        label: `N₁=${fmt(l3.n1, 0)}N`, labelOffset: { x: -36, y: 2 }, clampBounds: bounds
+      });
+      drawArrow(ctx, aLeft + 14, aTop + aH, aLeft + 14, aTop + aH + wALen, {
+        color: COLORS.gravity, width: 2.2, headLen: 8,
+        label: `mAg=${fmt(l3.n1, 0)}N`, labelOffset: { x: -40, y: 4 }, clampBounds: bounds
+      });
+
+      // On B: N2 upward from top-left edge, mBg downward from bottom-left edge, N1' downward on top-right
+      drawArrow(ctx, bLeft + 22, bTop, bLeft + 22, bTop - n2Len, {
+        color: COLORS.normal, width: 2.4, headLen: 8,
+        label: `N₂=${fmt(l3.n2, 0)}N`, labelOffset: { x: -38, y: 0 }, clampBounds: bounds
+      });
+      drawArrow(ctx, bLeft + 22, groundY, bLeft + 22, groundY + wBLen, {
+        color: COLORS.gravity, width: 2.2, headLen: 8,
+        label: `mBg=${fmt(l3.mB * GRAVITY, 0)}N`, labelOffset: { x: -42, y: 4 }, clampBounds: bounds
+      });
+      drawArrow(ctx, bLeft + bW - 22, bTop, bLeft + bW - 22, bTop + Math.min(36, wALen), {
+        color: COLORS.normal, width: 1.9, dashed: true, headLen: 8,
+        label: `N₁'=${fmt(l3.n1, 0)}N`, labelOffset: { x: 42, y: -6 }, clampBounds: bounds
+      });
+    }
+
+    // 3. Action-Reaction Friction Pair (placed cleanly outside block text!)
+    if (l3.showFric) {
+      if (Math.abs(l3.f1OnA) > 0.08) {
+        const dirA = Math.sign(l3.f1OnA);
+        const f1MagPx = Math.max(28, Math.min(108, Math.abs(l3.f1OnA) * fScale));
+        // On A: draw arrow outward from A's bottom side edge so it never covers A's center text
+        const startXA = dirA > 0 ? aLeft + aW - 6 : aLeft + 6;
+        const yF1A = aTop + aH - 3;
+        drawArrow(ctx, startXA, yF1A, startXA + dirA * f1MagPx, yF1A, {
+          color: COLORS.friction,
+          width: 3.0,
+          headLen: 9,
+          label: `f(B→A)=${fmt(Math.abs(l3.f1OnA), 1)}N`,
+          labelOffset: { x: dirA > 0 ? 54 : -54, y: 0 },
+          clampBounds: bounds
+        });
+
+        // Reaction on B: opposite direction along top of B, starting near edge of A
+        const dirB = -dirA;
+        const startXB = dirB > 0 ? aLeft + aW - 6 : aLeft + 6;
+        const yF1B = bTop + 3;
+        drawArrow(ctx, startXB, yF1B, startXB + dirB * f1MagPx, yF1B, {
+          color: '#b45309',
+          width: 3.0,
+          headLen: 9,
+          label: `f(A→B)=${fmt(Math.abs(l3.f1OnA), 1)}N`,
+          labelOffset: { x: dirB > 0 ? 54 : -54, y: sepGap > 24 ? -12 : -14 },
+          clampBounds: bounds
+        });
+      }
+
+      // Ground friction on B (bottom-left edge of B pointing left)
+      if (Math.abs(l3.f2OnB) > 0.08) {
+        const dir2 = Math.sign(l3.f2OnB);
+        const f2Px = Math.max(26, Math.min(115, Math.abs(l3.f2OnB) * fScale));
+        const startX2 = dir2 < 0 ? bLeft + 10 : bLeft + bW - 10;
+        drawArrow(ctx, startX2, groundY - 3, startX2 + dir2 * f2Px, groundY - 3, {
+          color: '#92400e',
+          width: 3.0,
+          headLen: 9,
+          label: `f(地→B)=${fmt(Math.abs(l3.f2OnB), 1)}N`,
+          labelOffset: { x: dir2 > 0 ? 56 : -56, y: 0 },
+          clampBounds: bounds
+        });
+      }
+    }
+
+    // 4. Net Forces Fnet,A (above A) and Fnet,B (cleanly below ground ruler)
+    if (l3.showNet) {
+      if (Math.abs(l3.fNetA) > 0.1) {
+        const lenA = Math.sign(l3.fNetA) * Math.max(24, Math.min(110, Math.abs(l3.fNetA) * fScale));
+        drawArrow(ctx, aCx, aTop - 18, aCx + lenA, aTop - 18, {
+          color: COLORS.net, width: 3.2, headLen: 10, glow: true,
+          label: `Fnet,A=${fmt(l3.fNetA, 1)}N`,
+          labelOffset: { x: lenA > 0 ? 54 : -54, y: 0 },
+          clampBounds: bounds
+        });
+      }
+      if (Math.abs(l3.fNetB) > 0.1) {
+        const lenB = Math.sign(l3.fNetB) * Math.max(24, Math.min(110, Math.abs(l3.fNetB) * fScale));
+        const yNetB = groundY + 52;
+        drawArrow(ctx, bCx, yNetB, bCx + lenB, yNetB, {
+          color: COLORS.net, width: 3.2, headLen: 10, glow: true,
+          label: `Fnet,B=${fmt(l3.fNetB, 1)}N`,
+          labelOffset: { x: lenB > 0 ? 54 : -54, y: 0 },
+          clampBounds: bounds
+        });
+      }
+    }
+
+    // 5. Velocity Vectors vA (above Fnet,A) and vB (cleanly below Fnet,B — never overlaps Block B text!)
+    if (l3.showVel) {
+      if (Math.abs(l3.vA) > 0.05) {
+        const vLenA = Math.max(-105, Math.min(105, l3.vA * 10));
+        drawArrow(ctx, aCx, aTop - 40, aCx + vLenA, aTop - 40, {
+          color: COLORS.vel, width: 2.4, headLen: 8,
+          label: `vA=${fmt(l3.vA, 1)} m/s`,
+          labelOffset: { x: vLenA > 0 ? 48 : -48, y: 0 },
+          clampBounds: bounds
+        });
+      }
+      if (Math.abs(l3.vB) > 0.05) {
+        const vLenB = Math.max(-105, Math.min(105, l3.vB * 10));
+        const yVB = groundY + 76;
+        drawArrow(ctx, bCx, yVB, bCx + vLenB, yVB, {
+          color: '#0e7490', width: 2.4, headLen: 8,
+          label: `vB=${fmt(l3.vB, 1)} m/s`,
+          labelOffset: { x: vLenB > 0 ? 48 : -48, y: 0 },
+          clampBounds: bounds
+        });
+      }
+    }
+
+    // Top-left Legend HUD
+    ctx.save();
+    const hudItems = [
+      { c: COLORS.fapp, t: `拉${l3.pullTarget}塊 F` },
+      { c: COLORS.friction, t: 'AB 作用/反作用摩擦力' },
+      { c: COLORS.net, t: '合力 Fnet' },
+      { c: COLORS.vel, t: '速度 v' }
+    ];
+    let lx = 14;
+    ctx.font = '600 11.5px -apple-system, sans-serif';
+    for (const item of hudItems) {
+      ctx.fillStyle = item.c;
+      ctx.beginPath(); ctx.arc(lx + 4, 18, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(item.t, lx + 12, 18);
+      lx += ctx.measureText(item.t).width + 22;
+    }
+    ctx.restore();
+  }
+
+  function drawLab3AFChart() {
+    const canvas = document.getElementById('chart-l3-af');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 42, r: 16, t: 28, b: 32 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const fMax = Math.max(40, l3.fCrit * 1.65, l3.fApp * 1.15);
+    const sampleEnd = evalLab3TheoreticalAcc(fMax);
+    const aMax = Math.max(6, sampleEnd.aA, sampleEnd.aB, l3.aA, l3.aB) * 1.25;
+
+    const toX = (f) => pad.l + (Math.min(f, fMax) / fMax) * pw;
+    const toY = (a) => pad.t + ph - (Math.max(0, Math.min(a, aMax)) / aMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    // Critical Force vertical dashed line + bottom pill label (never collides with top legend!)
+    const xCrit = toX(l3.fCrit);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(xCrit, pad.t);
+    ctx.lineTo(xCrit, pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const critTxt = `F臨界=${fmt(l3.fCrit, 1)}N`;
+    ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+    const ctw = ctx.measureText(critTxt).width;
+    const critLabelX = Math.max(pad.l + ctw / 2 + 4, Math.min(w - pad.r - ctw / 2 - 4, xCrit + ctw / 2 + 6));
+    const critLabelY = pad.t + ph - 12;
+    ctx.fillStyle = 'rgba(255, 251, 235, 0.94)';
+    ctx.beginPath();
+    ctx.roundRect(critLabelX - ctw / 2 - 4, critLabelY - 8, ctw + 8, 16, 4);
+    ctx.fill();
+    ctx.fillStyle = '#b45309';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(critTxt, critLabelX, critLabelY);
+    ctx.restore();
+
+    // Plot theoretical curves aA(F) and aB(F)
+    const steps = 160;
+    const drawCurve = (key, color, dashed) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      if (dashed) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const f = (fMax * i) / steps;
+        const val = evalLab3TheoreticalAcc(f)[key];
+        const px = toX(f);
+        const py = toY(val);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawCurve('aB', COLORS.ballB, false);
+    drawCurve('aA', COLORS.ballA, true);
+
+    // Live operating dots
+    const dotX = toX(l3.fApp);
+    ctx.fillStyle = COLORS.ballB;
+    ctx.beginPath(); ctx.arc(dotX, toY(l3.aB), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    ctx.fillStyle = COLORS.ballA;
+    ctx.beginPath(); ctx.arc(dotX, toY(l3.aA), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Mini legend top-left
+    ctx.font = '700 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.ballA; ctx.fillText('--- aA', pad.l + 4, 14);
+    ctx.fillStyle = COLORS.ballB; ctx.fillText('— aB', pad.l + 46, 14);
+
+    // Axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`外加拉力 F (0–${fmt(fMax, 0)} N)`, pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('加速度 a (m/s²)', 0, 0);
+    ctx.restore();
+
+    ctx.font = '600 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(aMax, 1), pad.l - 5, pad.t + 6);
+    ctx.fillText('0', pad.l - 5, pad.t + ph);
+  }
+
+  function drawLab3VTChart() {
+    const canvas = document.getElementById('chart-l3-vt');
+    const { ctx, w, h } = setupHiDPI(canvas);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 42, r: 16, t: 28, b: 32 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const hist = l3.vtHistory;
+    const tMax = Math.max(5, hist[hist.length - 1]?.t || 5);
+    const tMin = Math.max(0, tMax - 10);
+
+    let vMax = 6;
+    for (const p of hist) {
+      if (p.t >= tMin) vMax = Math.max(vMax, p.vA * 1.18, p.vB * 1.18);
+    }
+    vMax = Math.ceil(vMax / 2) * 2;
+
+    const toX = (t) => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+    const toY = (v) => pad.t + ph - (Math.max(0, v) / vMax) * ph;
+
+    // Grid
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const gy = pad.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.lineTo(w - pad.r, pad.t + ph);
+    ctx.stroke();
+
+    const plotV = (key, color, dashed) => {
+      if (hist.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      if (dashed) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      let started = false;
+      for (const pt of hist) {
+        if (pt.t < tMin) continue;
+        const px = toX(pt.t);
+        const py = toY(pt[key]);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    plotV('vB', COLORS.ballB, false);
+    plotV('vA', COLORS.ballA, true);
+
+    const last = hist[hist.length - 1] || { t: 0, vA: 0, vB: 0 };
+    ctx.fillStyle = COLORS.ballB;
+    ctx.beginPath(); ctx.arc(toX(last.t), toY(last.vB), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = COLORS.ballA;
+    ctx.beginPath(); ctx.arc(toX(last.t), toY(last.vA), 4, 0, Math.PI * 2); ctx.fill();
+
+    // Legend
+    ctx.font = '700 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.ballA; ctx.fillText(`--- vA=${fmt(l3.vA, 1)}`, pad.l + 4, 14);
+    ctx.fillStyle = COLORS.ballB; ctx.fillText(`— vB=${fmt(l3.vB, 1)}`, pad.l + 78, 14);
+
+    // Axis labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 10.5px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`時間 t (${fmt(tMin, 0)}–${fmt(tMax, 1)} s)`, pad.l + pw / 2, h - 8);
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('速度 v (m/s)', 0, 0);
+    ctx.restore();
+
+    ctx.font = '600 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(vMax, 0), pad.l - 5, pad.t + 6);
+    ctx.fillText('0', pad.l - 5, pad.t + ph);
+  }
+
+  // ==================== UI EVENT BINDINGS ====================
+  // Tab Switching
+  function switchLab(target) {
+    activeLab = target;
+    document.getElementById('tab-lab1').classList.toggle('active', target === 'lab1');
+    document.getElementById('tab-lab2').classList.toggle('active', target === 'lab2');
+    document.getElementById('tab-lab3').classList.toggle('active', target === 'lab3');
+    document.getElementById('view-lab1').classList.toggle('active', target === 'lab1');
+    document.getElementById('view-lab2').classList.toggle('active', target === 'lab2');
+    document.getElementById('view-lab3').classList.toggle('active', target === 'lab3');
+  }
+  document.getElementById('tab-lab1').addEventListener('click', () => switchLab('lab1'));
+  document.getElementById('tab-lab2').addEventListener('click', () => switchLab('lab2'));
+  document.getElementById('tab-lab3').addEventListener('click', () => switchLab('lab3'));
+
+  // Gravity toggle 9.8 / 10
+  document.getElementById('btn-toggle-g').addEventListener('click', () => {
+    GRAVITY = GRAVITY === 9.8 ? 10.0 : 9.8;
+    document.getElementById('g-value-label').textContent = GRAVITY.toFixed(1);
+    updateLab1UI();
+    updateLab2UI();
+    updateLab3UI();
+  });
+
+  // Guide Modal
+  const modal = document.getElementById('guide-modal');
+  document.getElementById('btn-open-guide').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('btn-close-guide').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+  // Lab 1 Surface Quick Cards
+  const surfaceBtns = document.querySelectorAll('#l1-surface-grid .surface-btn');
+  function clearSurfaceHighlight() {
+    surfaceBtns.forEach(b => b.classList.remove('active'));
+  }
+  surfaceBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearSurfaceHighlight();
+      btn.classList.add('active');
+      l1.muS = parseFloat(btn.dataset.mus);
+      l1.muK = parseFloat(btn.dataset.muk);
+      document.getElementById('l1-mus').value = l1.muS;
+      document.getElementById('l1-muk').value = l1.muK;
+      document.getElementById('l1-val-mus').textContent = fmt(l1.muS, 2);
+      document.getElementById('l1-val-muk').textContent = fmt(l1.muK, 2);
+      updateLab1UI();
+    });
+  });
+
+  // Lab 1 Sliders
+  document.getElementById('l1-mus').addEventListener('input', (e) => {
+    clearSurfaceHighlight();
+    l1.muS = parseFloat(e.target.value);
+    if (l1.muK > l1.muS) {
+      l1.muK = l1.muS;
+      document.getElementById('l1-muk').value = l1.muK;
+      document.getElementById('l1-val-muk').textContent = fmt(l1.muK, 2);
+    }
+    document.getElementById('l1-val-mus').textContent = fmt(l1.muS, 2);
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-muk').addEventListener('input', (e) => {
+    clearSurfaceHighlight();
+    l1.muK = parseFloat(e.target.value);
+    if (l1.muK > l1.muS) {
+      l1.muS = l1.muK;
+      document.getElementById('l1-mus').value = l1.muS;
+      document.getElementById('l1-val-mus').textContent = fmt(l1.muS, 2);
+    }
+    document.getElementById('l1-val-muk').textContent = fmt(l1.muK, 2);
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-fapp').addEventListener('input', (e) => {
+    l1.fApp = parseFloat(e.target.value);
+    document.getElementById('l1-val-fapp').textContent = `${fmt(l1.fApp, 1)} N`;
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-phi').addEventListener('input', (e) => {
+    l1.phiDeg = parseInt(e.target.value, 10);
+    document.getElementById('l1-val-phi').textContent = `${l1.phiDeg > 0 ? '+' : ''}${l1.phiDeg}°`;
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-theta').addEventListener('input', (e) => {
+    l1.thetaDeg = parseInt(e.target.value, 10);
+    document.getElementById('l1-val-theta').textContent = `${l1.thetaDeg}°`;
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-mass').addEventListener('input', (e) => {
+    l1.mass = parseFloat(e.target.value);
+    document.getElementById('l1-val-mass').textContent = `${fmt(l1.mass, 1)} kg`;
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-v0').addEventListener('input', (e) => {
+    l1.v0 = parseFloat(e.target.value);
+    document.getElementById('l1-val-v0').textContent = `${fmt(l1.v0, 1)} m/s`;
+    resetLab1Motion();
+  });
+
+  // Lab 1 Toolbar
+  document.getElementById('l1-btn-play').addEventListener('click', () => {
+    l1.running = !l1.running;
+    document.getElementById('l1-btn-play').textContent = l1.running ? '暫停' : '播放';
+  });
+
+  document.getElementById('l1-btn-step').addEventListener('click', () => {
+    l1.running = false;
+    document.getElementById('l1-btn-play').textContent = '播放';
+    stepLab1(0.02);
+    updateLab1UI();
+  });
+
+  document.getElementById('l1-btn-reset').addEventListener('click', () => {
+    l1.autoRamp = false;
+    document.getElementById('l1-btn-ramp').classList.remove('active');
+    document.getElementById('l1-btn-ramp').textContent = '自動緩慢增力示範';
+    resetLab1Motion();
+  });
+
+  document.getElementById('l1-btn-ramp').addEventListener('click', () => {
+    l1.autoRamp = !l1.autoRamp;
+    const btn = document.getElementById('l1-btn-ramp');
+    if (l1.autoRamp) {
+      l1.fApp = 0;
+      l1.v0 = 0;
+      document.getElementById('l1-fapp').value = 0;
+      document.getElementById('l1-val-fapp').textContent = '0.0 N';
+      document.getElementById('l1-v0').value = 0;
+      document.getElementById('l1-val-v0').textContent = '0.0 m/s';
+      resetLab1Motion();
+      l1.running = true;
+      document.getElementById('l1-btn-play').textContent = '暫停';
+      btn.classList.add('active');
+      btn.textContent = '停止自動增力';
+    } else {
+      btn.classList.remove('active');
+      btn.textContent = '自動緩慢增力示範';
+    }
+  });
+
+  document.querySelectorAll('#l1-speed-group button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#l1-speed-group button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      l1.speed = parseFloat(b.dataset.speed);
+    });
+  });
+
+  // Lab 1 Toggles
+  document.getElementById('l1-show-forces').addEventListener('change', e => l1.showForces = e.target.checked);
+  document.getElementById('l1-show-comp').addEventListener('change', e => l1.showComp = e.target.checked);
+  document.getElementById('l1-show-net').addEventListener('change', e => l1.showNet = e.target.checked);
+  document.getElementById('l1-show-vel').addEventListener('change', e => l1.showVel = e.target.checked);
+  document.getElementById('l1-show-axes').addEventListener('change', e => l1.showAxes = e.target.checked);
+
+  // Lab 1 Presets
+  function applyLab1Preset(name) {
+    l1.autoRamp = false;
+    document.getElementById('l1-btn-ramp').classList.remove('active');
+    document.getElementById('l1-btn-ramp').textContent = '自動緩慢增力示範';
+
+    const cfg = {
+      'static-threshold': { m: 5, theta: 0, f: 20, phi: 0, muS: 0.50, muK: 0.32, v0: 0, surf: null },
+      'pull-vs-push':     { m: 5, theta: 0, f: 28, phi: 30, muS: 0.50, muK: 0.32, v0: 0, surf: null },
+      'incline-slide':    { m: 5, theta: 25, f: 0, phi: 0, muS: 0.40, muK: 0.25, v0: 0, surf: null },
+      'smooth-inertia':   { m: 5, theta: 0, f: 0, phi: 0, muS: 0.00, muK: 0.00, v0: 6, surf: 'smooth' }
+    }[name];
+    if (!cfg) return;
+
+    l1.mass = cfg.m;
+    l1.thetaDeg = cfg.theta;
+    l1.fApp = cfg.f;
+    l1.phiDeg = cfg.phi;
+    l1.muS = cfg.muS;
+    l1.muK = cfg.muK;
+    l1.v0 = cfg.v0;
+
+    document.getElementById('l1-mass').value = cfg.m;
+    document.getElementById('l1-val-mass').textContent = `${fmt(cfg.m, 1)} kg`;
+    document.getElementById('l1-theta').value = cfg.theta;
+    document.getElementById('l1-val-theta').textContent = `${cfg.theta}°`;
+    document.getElementById('l1-fapp').value = cfg.f;
+    document.getElementById('l1-val-fapp').textContent = `${fmt(cfg.f, 1)} N`;
+    document.getElementById('l1-phi').value = cfg.phi;
+    document.getElementById('l1-val-phi').textContent = `${cfg.phi > 0 ? '+' : ''}${cfg.phi}°`;
+    document.getElementById('l1-mus').value = cfg.muS;
+    document.getElementById('l1-val-mus').textContent = fmt(cfg.muS, 2);
+    document.getElementById('l1-muk').value = cfg.muK;
+    document.getElementById('l1-val-muk').textContent = fmt(cfg.muK, 2);
+    document.getElementById('l1-v0').value = cfg.v0;
+    document.getElementById('l1-val-v0').textContent = `${fmt(cfg.v0, 1)} m/s`;
+
+    clearSurfaceHighlight();
+    if (cfg.surf) {
+      document.querySelector(`#l1-surface-grid [data-surf="${cfg.surf}"]`)?.classList.add('active');
+    }
+    l1.running = true;
+    document.getElementById('l1-btn-play').textContent = '暫停';
+    resetLab1Motion();
+  }
+
+  document.querySelectorAll('[data-l1-preset]').forEach(btn => {
+    btn.addEventListener('click', () => applyLab1Preset(btn.dataset.l1Preset));
+  });
+
+  // Lab 2 Mode Switch
+  function setLab2Mode(mode) {
+    l2.mode = mode;
+    document.getElementById('l2-mode-1d').classList.toggle('active', mode === '1d');
+    document.getElementById('l2-mode-2d').classList.toggle('active', mode === '2d');
+    document.getElementById('l2-2d-controls').style.display = mode === '2d' ? 'block' : 'none';
+    document.getElementById('l2-canvas-hint').textContent = mode === '2d'
+      ? '提示：2D 模式下可直接上下拖曳 A 球調整瞄準偏移量，虛線會預覽撞擊連心線'
+      : '提示：點擊「發射 / 播放」觀察一維正面碰撞與即時動量、動能比較';
+    resetLab2();
+  }
+  document.getElementById('l2-mode-1d').addEventListener('click', () => setLab2Mode('1d'));
+  document.getElementById('l2-mode-2d').addEventListener('click', () => setLab2Mode('2d'));
+
+  // Lab 2 Restitution Badges & Sliders
+  function syncEBadges() {
+    document.querySelectorAll('#l2-e-badges .e-badge').forEach(b => {
+      b.classList.toggle('active', Math.abs(parseFloat(b.dataset.e) - l2.e) < 0.01);
+    });
+  }
+  document.querySelectorAll('#l2-e-badges .e-badge').forEach(b => {
+    b.addEventListener('click', () => {
+      l2.e = parseFloat(b.dataset.e);
+      document.getElementById('l2-e').value = l2.e;
+      document.getElementById('l2-val-e').textContent = fmt(l2.e, 2);
+      syncEBadges();
+      resetLab2();
+    });
+  });
+
+  document.getElementById('l2-e').addEventListener('input', (e) => {
+    l2.e = parseFloat(e.target.value);
+    document.getElementById('l2-val-e').textContent = fmt(l2.e, 2);
+    syncEBadges();
+    resetLab2();
+  });
+
+  document.getElementById('l2-mu').addEventListener('input', (e) => {
+    l2.muK = parseFloat(e.target.value);
+    document.getElementById('l2-val-mu').textContent = fmt(l2.muK, 2);
+    resetLab2();
+  });
+
+  document.getElementById('l2-ma').addEventListener('input', (e) => {
+    l2.init.mA = parseFloat(e.target.value);
+    document.getElementById('l2-val-ma').textContent = `${fmt(l2.init.mA, 1)} kg`;
+    resetLab2();
+  });
+
+  document.getElementById('l2-va').addEventListener('input', (e) => {
+    l2.init.vA = parseFloat(e.target.value);
+    document.getElementById('l2-val-va').textContent = `${fmt(l2.init.vA, 1)} m/s`;
+    resetLab2();
+  });
+
+  document.getElementById('l2-mb').addEventListener('input', (e) => {
+    l2.init.mB = parseFloat(e.target.value);
+    document.getElementById('l2-val-mb').textContent = `${fmt(l2.init.mB, 1)} kg`;
+    resetLab2();
+  });
+
+  document.getElementById('l2-vb').addEventListener('input', (e) => {
+    l2.init.vB = parseFloat(e.target.value);
+    document.getElementById('l2-val-vb').textContent = `${fmt(l2.init.vB, 1)} m/s`;
+    resetLab2();
+  });
+
+  document.getElementById('l2-offset').addEventListener('input', (e) => {
+    l2.init.offsetRatio = parseFloat(e.target.value);
+    document.getElementById('l2-val-offset').textContent = `${fmt(l2.init.offsetRatio, 2)} R_sum`;
+    resetLab2();
+  });
+
+  // Lab 2 Toolbar
+  document.getElementById('l2-btn-play').addEventListener('click', () => {
+    l2.running = !l2.running;
+    document.getElementById('l2-btn-play').textContent = l2.running ? '暫停' : '繼續播放';
+  });
+
+  document.getElementById('l2-btn-step').addEventListener('click', () => {
+    l2.running = false;
+    document.getElementById('l2-btn-play').textContent = '繼續播放';
+    stepLab2(0.02);
+    updateLab2UI();
+  });
+
+  document.getElementById('l2-btn-reset').addEventListener('click', resetLab2);
+
+  document.querySelectorAll('#l2-speed-group button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#l2-speed-group button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      l2.speed = parseFloat(b.dataset.speed);
+    });
+  });
+
+  // Lab 2 Toggles
+  document.getElementById('l2-show-vel').addEventListener('change', e => l2.showVel = e.target.checked);
+  document.getElementById('l2-show-mom').addEventListener('change', e => l2.showMom = e.target.checked);
+  document.getElementById('l2-show-cm').addEventListener('change', e => l2.showCM = e.target.checked);
+  document.getElementById('l2-show-trail').addEventListener('change', e => l2.showTrail = e.target.checked);
+  document.getElementById('l2-walls').addEventListener('change', e => l2.walls = e.target.checked);
+
+  // Lab 2 Presets
+  function applyLab2Preset(name) {
+    const presets = {
+      '1d-elastic-equal':  { mode: '1d', e: 1.0, mu: 0.00, mA: 2, vA: 6, mB: 2, vB: 0, off: 0 },
+      '1d-inelastic-stick':{ mode: '1d', e: 0.0, mu: 0.00, mA: 3, vA: 6, mB: 3, vB: 0, off: 0 },
+      '1d-heavy-light':    { mode: '1d', e: 1.0, mu: 0.00, mA: 8, vA: 4, mB: 1, vB: 0, off: 0 },
+      '1d-rough-track':    { mode: '1d', e: 0.8, mu: 0.20, mA: 2, vA: 7, mB: 2, vB: 0, off: 0 },
+      '2d-elastic-90':     { mode: '2d', e: 1.0, mu: 0.00, mA: 2, vA: 6, mB: 2, vB: 0, off: 0.55 },
+      '2d-inelastic':      { mode: '2d', e: 0.4, mu: 0.00, mA: 4, vA: 6, mB: 2, vB: 0, off: 0.50 }
+    };
+    const p = presets[name];
+    if (!p) return;
+
+    l2.e = p.e;
+    l2.muK = p.mu;
+    l2.init.mA = p.mA;
+    l2.init.vA = p.vA;
+    l2.init.mB = p.mB;
+    l2.init.vB = p.vB;
+    l2.init.offsetRatio = p.off;
+
+    document.getElementById('l2-e').value = p.e;
+    document.getElementById('l2-val-e').textContent = fmt(p.e, 2);
+    syncEBadges();
+    document.getElementById('l2-mu').value = p.mu;
+    document.getElementById('l2-val-mu').textContent = fmt(p.mu, 2);
+    document.getElementById('l2-ma').value = p.mA;
+    document.getElementById('l2-val-ma').textContent = `${fmt(p.mA, 1)} kg`;
+    document.getElementById('l2-va').value = p.vA;
+    document.getElementById('l2-val-va').textContent = `${fmt(p.vA, 1)} m/s`;
+    document.getElementById('l2-mb').value = p.mB;
+    document.getElementById('l2-val-mb').textContent = `${fmt(p.mB, 1)} kg`;
+    document.getElementById('l2-vb').value = p.vB;
+    document.getElementById('l2-val-vb').textContent = `${fmt(p.vB, 1)} m/s`;
+    document.getElementById('l2-offset').value = p.off;
+    document.getElementById('l2-val-offset').textContent = `${fmt(p.off, 2)} R_sum`;
+
+    setLab2Mode(p.mode);
+    // Auto-launch preset so students immediately see the phenomenon!
+    l2.running = true;
+    document.getElementById('l2-btn-play').textContent = '暫停';
+  }
+
+  document.querySelectorAll('[data-l2-preset]').forEach(btn => {
+    btn.addEventListener('click', () => applyLab2Preset(btn.dataset.l2Preset));
+  });
+
+  // ==================== LAB 3 EVENT BINDINGS ====================
+  function syncLab3PullButtons() {
+    document.getElementById('l3-pull-a').classList.toggle('active', l3.pullTarget === 'A');
+    document.getElementById('l3-pull-b').classList.toggle('active', l3.pullTarget === 'B');
+  }
+  function syncLab3GndBadges() {
+    document.getElementById('l3-gnd-smooth').classList.toggle('active', l3.muS2 === 0);
+    document.getElementById('l3-gnd-rough').classList.toggle('active', l3.muS2 > 0);
+  }
+
+  document.getElementById('l3-pull-a').addEventListener('click', () => {
+    l3.pullTarget = 'A'; syncLab3PullButtons(); resetLab3();
+  });
+  document.getElementById('l3-pull-b').addEventListener('click', () => {
+    l3.pullTarget = 'B'; syncLab3PullButtons(); resetLab3();
+  });
+
+  document.getElementById('l3-gnd-smooth').addEventListener('click', () => {
+    l3.muS2 = 0; l3.muK2 = 0;
+    document.getElementById('l3-mus2').value = 0;
+    document.getElementById('l3-muk2').value = 0;
+    document.getElementById('l3-val-mus2').textContent = '0.00';
+    document.getElementById('l3-val-muk2').textContent = '0.00';
+    syncLab3GndBadges();
+    updateLab3UI();
+  });
+  document.getElementById('l3-gnd-rough').addEventListener('click', () => {
+    l3.muS2 = 0.20; l3.muK2 = 0.15;
+    document.getElementById('l3-mus2').value = 0.20;
+    document.getElementById('l3-muk2').value = 0.15;
+    document.getElementById('l3-val-mus2').textContent = '0.20';
+    document.getElementById('l3-val-muk2').textContent = '0.15';
+    syncLab3GndBadges();
+    updateLab3UI();
+  });
+
+  document.getElementById('l3-f').addEventListener('input', (e) => {
+    l3.fApp = parseFloat(e.target.value);
+    document.getElementById('l3-val-f').textContent = `${fmt(l3.fApp, 1)} N`;
+    updateLab3UI();
+  });
+  document.getElementById('l3-ma').addEventListener('input', (e) => {
+    l3.mA = parseFloat(e.target.value);
+    document.getElementById('l3-val-ma').textContent = `${fmt(l3.mA, 1)} kg`;
+    updateLab3UI();
+  });
+  document.getElementById('l3-mb').addEventListener('input', (e) => {
+    l3.mB = parseFloat(e.target.value);
+    document.getElementById('l3-val-mb').textContent = `${fmt(l3.mB, 1)} kg`;
+    updateLab3UI();
+  });
+  document.getElementById('l3-mus1').addEventListener('input', (e) => {
+    l3.muS1 = parseFloat(e.target.value);
+    if (l3.muK1 > l3.muS1) {
+      l3.muK1 = l3.muS1;
+      document.getElementById('l3-muk1').value = l3.muK1;
+      document.getElementById('l3-val-muk1').textContent = fmt(l3.muK1, 2);
+    }
+    document.getElementById('l3-val-mus1').textContent = fmt(l3.muS1, 2);
+    updateLab3UI();
+  });
+  document.getElementById('l3-muk1').addEventListener('input', (e) => {
+    l3.muK1 = parseFloat(e.target.value);
+    if (l3.muK1 > l3.muS1) {
+      l3.muS1 = l3.muK1;
+      document.getElementById('l3-mus1').value = l3.muS1;
+      document.getElementById('l3-val-mus1').textContent = fmt(l3.muS1, 2);
+    }
+    document.getElementById('l3-val-muk1').textContent = fmt(l3.muK1, 2);
+    updateLab3UI();
+  });
+  document.getElementById('l3-mus2').addEventListener('input', (e) => {
+    l3.muS2 = parseFloat(e.target.value);
+    if (l3.muK2 > l3.muS2) {
+      l3.muK2 = l3.muS2;
+      document.getElementById('l3-muk2').value = l3.muK2;
+      document.getElementById('l3-val-muk2').textContent = fmt(l3.muK2, 2);
+    }
+    document.getElementById('l3-val-mus2').textContent = fmt(l3.muS2, 2);
+    syncLab3GndBadges();
+    updateLab3UI();
+  });
+  document.getElementById('l3-muk2').addEventListener('input', (e) => {
+    l3.muK2 = parseFloat(e.target.value);
+    if (l3.muK2 > l3.muS2) {
+      l3.muS2 = l3.muK2;
+      document.getElementById('l3-mus2').value = l3.muS2;
+      document.getElementById('l3-val-mus2').textContent = fmt(l3.muS2, 2);
+    }
+    document.getElementById('l3-val-muk2').textContent = fmt(l3.muK2, 2);
+    syncLab3GndBadges();
+    updateLab3UI();
+  });
+
+  // Lab 3 Toolbar & Toggles
+  document.getElementById('l3-btn-play').addEventListener('click', () => {
+    if (l3.fellOff) resetLab3();
+    l3.running = !l3.running;
+    document.getElementById('l3-btn-play').textContent = l3.running ? '暫停' : '播放';
+  });
+  document.getElementById('l3-btn-step').addEventListener('click', () => {
+    l3.running = false;
+    document.getElementById('l3-btn-play').textContent = '播放';
+    stepLab3(0.02);
+    updateLab3UI();
+  });
+  document.getElementById('l3-btn-reset').addEventListener('click', () => {
+    l3.autoRamp = false;
+    document.getElementById('l3-btn-ramp').classList.remove('active');
+    document.getElementById('l3-btn-ramp').textContent = '自動緩慢增力示範';
+    l3.running = true;
+    document.getElementById('l3-btn-play').textContent = '暫停';
+    resetLab3();
+  });
+  document.getElementById('l3-btn-ramp').addEventListener('click', () => {
+    l3.autoRamp = !l3.autoRamp;
+    const btn = document.getElementById('l3-btn-ramp');
+    if (l3.autoRamp) {
+      l3.fApp = 0;
+      document.getElementById('l3-f').value = 0;
+      document.getElementById('l3-val-f').textContent = '0.0 N';
+      resetLab3();
+      l3.running = true;
+      document.getElementById('l3-btn-play').textContent = '暫停';
+      btn.classList.add('active');
+      btn.textContent = '停止自動增力';
+    } else {
+      btn.classList.remove('active');
+      btn.textContent = '自動緩慢增力示範';
+    }
+  });
+
+  document.querySelectorAll('#l3-speed-group button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#l3-speed-group button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      l3.speed = parseFloat(b.dataset.speed);
+    });
+  });
+
+  document.getElementById('l3-explode').addEventListener('change', e => l3.explodeFBD = e.target.checked);
+  document.getElementById('l3-show-fric').addEventListener('change', e => l3.showFric = e.target.checked);
+  document.getElementById('l3-show-vert').addEventListener('change', e => l3.showVert = e.target.checked);
+  document.getElementById('l3-show-net').addEventListener('change', e => l3.showNet = e.target.checked);
+  document.getElementById('l3-show-vel').addEventListener('change', e => l3.showVel = e.target.checked);
+
+  function applyLab3Preset(name) {
+    l3.autoRamp = false;
+    document.getElementById('l3-btn-ramp').classList.remove('active');
+    document.getElementById('l3-btn-ramp').textContent = '自動緩慢增力示範';
+
+    const presets = {
+      'smooth-pull-b':       { target: 'B', f: 18, mA: 2, mB: 4, muS1: 0.50, muK1: 0.40, muS2: 0.00, muK2: 0.00 },
+      'smooth-pull-a':       { target: 'A', f: 18, mA: 2, mB: 4, muS1: 0.50, muK1: 0.40, muS2: 0.00, muK2: 0.00 },
+      'rough-pull-b':        { target: 'B', f: 24, mA: 2, mB: 4, muS1: 0.50, muK1: 0.40, muS2: 0.20, muK2: 0.15 },
+      'rough-pull-a-bstatic':{ target: 'A', f: 14, mA: 2, mB: 4, muS1: 0.40, muK1: 0.30, muS2: 0.30, muK2: 0.25 }
+    };
+    const p = presets[name];
+    if (!p) return;
+
+    l3.pullTarget = p.target;
+    l3.fApp = p.f;
+    l3.mA = p.mA;
+    l3.mB = p.mB;
+    l3.muS1 = p.muS1;
+    l3.muK1 = p.muK1;
+    l3.muS2 = p.muS2;
+    l3.muK2 = p.muK2;
+
+    document.getElementById('l3-f').value = p.f;
+    document.getElementById('l3-val-f').textContent = `${fmt(p.f, 1)} N`;
+    document.getElementById('l3-ma').value = p.mA;
+    document.getElementById('l3-val-ma').textContent = `${fmt(p.mA, 1)} kg`;
+    document.getElementById('l3-mb').value = p.mB;
+    document.getElementById('l3-val-mb').textContent = `${fmt(p.mB, 1)} kg`;
+    document.getElementById('l3-mus1').value = p.muS1;
+    document.getElementById('l3-val-mus1').textContent = fmt(p.muS1, 2);
+    document.getElementById('l3-muk1').value = p.muK1;
+    document.getElementById('l3-val-muk1').textContent = fmt(p.muK1, 2);
+    document.getElementById('l3-mus2').value = p.muS2;
+    document.getElementById('l3-val-mus2').textContent = fmt(p.muS2, 2);
+    document.getElementById('l3-muk2').value = p.muK2;
+    document.getElementById('l3-val-muk2').textContent = fmt(p.muK2, 2);
+
+    syncLab3PullButtons();
+    syncLab3GndBadges();
+    l3.running = true;
+    document.getElementById('l3-btn-play').textContent = '暫停';
+    resetLab3();
+  }
+
+  document.querySelectorAll('[data-l3-preset]').forEach(btn => {
+    btn.addEventListener('click', () => applyLab3Preset(btn.dataset.l3Preset));
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (activeLab === 'lab1') document.getElementById('l1-btn-play').click();
+      else if (activeLab === 'lab2') document.getElementById('l2-btn-play').click();
+      else document.getElementById('l3-btn-play').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      if (activeLab === 'lab1') document.getElementById('l1-btn-reset').click();
+      else if (activeLab === 'lab2') document.getElementById('l2-btn-reset').click();
+      else document.getElementById('l3-btn-reset').click();
+    } else if (e.key === '.') {
+      if (activeLab === 'lab1') document.getElementById('l1-btn-step').click();
+      else if (activeLab === 'lab2') document.getElementById('l2-btn-step').click();
+      else document.getElementById('l3-btn-step').click();
+    }
+  });
+
+  // ==================== MAIN ANIMATION LOOP ====================
+  let lastTs = performance.now();
+  function frame(ts) {
+    const rawDt = Math.min(0.04, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    if (activeLab === 'lab1') {
+      if (l1.running) {
+        stepLab1(rawDt * l1.speed);
+      } else {
+        computeLab1Forces();
+      }
+      updateLab1UI();
+      drawLab1();
+      drawFrictionChart();
+      drawVTChart();
+    } else if (activeLab === 'lab2') {
+      if (l2.running) {
+        stepLab2(rawDt * l2.speed);
+      }
+      updateLab2UI();
+      drawLab2();
+      drawMomentumChart();
+      drawEnergyChart();
+    } else {
+      if (l3.running) {
+        stepLab3(rawDt * l3.speed);
+      } else {
+        computeLab3Forces();
+      }
+      updateLab3UI();
+      drawLab3();
+      drawLab3AFChart();
+      drawLab3VTChart();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // Initialize all labs
+  computeLab1Forces();
+  updateLab1UI();
+  resetLab2();
+  resetLab3();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
